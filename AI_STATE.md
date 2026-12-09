@@ -14,6 +14,7 @@
 - `terraform/main.tf` — infra for this app (state key `platform/prod/do.tfstate`)
 
 ## Decisions
+- Terraform needs >= 1.10 (S3 lockfile); the zone is SSL strict, so `cloudflare_ruleset.ssl_flexible` sets flexible for this host only and is the zone's single `http_config_settings` ruleset (add other hosts' config rules there). The S3 bucket was created outside Terraform and imported.
 - Static-only first (user's choice); the maimons-infra EC2 host is the fallback if a server is ever needed (e.g. per-user AI, private APIs, write endpoints).
 - Admin writes go through the GitHub API with a fine-grained PAT stored in the admin's browser (Contents + Actions on this repo only); Cloudflare Access guards the page.
 - Weather is a "client" source: the phone calls Open-Meteo; the fetcher only health-checks it.
@@ -25,7 +26,6 @@
 - External APIs were not reachable from the build sandbox: adapters are tested against fixtures only. First live run will tell (admin health page).
 - Opening hours are shown raw (OSM `opening_hours`), not parsed; "day"-only places are hidden after 19:00 instead.
 - Movies have no showtimes (TMDB has none); a movie is suggested with the nearest reachable cinema.
-- Terraform not `terraform validate`d in the sandbox (no binary/providers).
 - Docker image not built in the sandbox (Docker Hub blocked there); the CI `docker` job is its first real build.
 - Ticketmaster coverage for Israel unknown (disabled).
 - Admin UI is English only.
@@ -53,3 +53,7 @@
 ### 2026-12-09 — Time awareness
 - `shared/hours.js`: OSM opening_hours subset + typical hours (`slot`) per place type and per idea; ranking needs enough open time after travel; "open till" chip.
 - Kids: nothing starting after 20:00, plans end 20:30; late → "tomorrow morning?" screen. Passed "till noon/evening" options are disabled; a stale choice searches till midnight and says so.
+
+### 2026-12-09 — First deploy
+- Repo pushed to github.com/maimon33/do; Terraform applied (bucket imported, DNS, Access on /admin, flexible-SSL config rule for the 525).
+- Only Cloudflare secrets are set; TMDB/Anthropic/Ticketmaster secrets still to add (fetch sources that need them fail until then).

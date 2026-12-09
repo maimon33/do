@@ -80,7 +80,21 @@ resource "aws_iam_role_policy" "deploy" {
 }
 
 # ---------------- Cloudflare ----------------
-# The maimons.dev zone runs SSL "flexible" (managed in maimons-infra), which S3 website endpoints need (HTTP origin).
+# The maimons.dev zone runs SSL "strict" (managed in maimons-infra); S3 website endpoints are HTTP-only, so this host gets "flexible".
+# This is the zone's only http_config_settings entrypoint: other hosts' config rules must be added here, not in a second ruleset.
+resource "cloudflare_ruleset" "ssl_flexible" {
+  zone_id = var.zone_id
+  name    = "do: flexible SSL"
+  kind    = "zone"
+  phase   = "http_config_settings"
+  rules = [{
+    expression        = "http.host eq \"${var.hostname}\""
+    action            = "set_config"
+    action_parameters = { ssl = "flexible" }
+    description       = "S3 website origin is HTTP-only"
+  }]
+}
+
 resource "cloudflare_dns_record" "site" {
   zone_id = var.zone_id
   name    = var.hostname
