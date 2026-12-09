@@ -1,10 +1,10 @@
 // do · admin — manage, score and monitor sources. Lives behind Cloudflare Access (/admin/*).
 import { html, sheet, toast } from '../js/ui.js';
 import { relTime } from '../../shared/time.js';
-import { backendKind, repoLabel, getToken, setToken, needsToken, loadSources, saveSources, runFetch, recentRuns } from './backend.js';
+import { backendKind, repoLabel, loadSources, saveSources, runFetch, listHistory, loadSnapshot } from './backend.js';
 
 const S = {
-  registry: null, original: '', health: null, adapters: [], manifest: null, runs: [],
+  registry: null, original: '', health: null, adapters: [], manifest: null,
   filter: { q: '', kind: 'all', status: 'all' }, busy: '', error: '',
 };
 const root = document.getElementById('admin');
@@ -29,10 +29,8 @@ async function load() {
     getJson('/data/manifest.json').catch(() => null),
   ]);
   Object.assign(S, { health, adapters, manifest });
-  if (needsToken()) { render(); return; }
   try {
     if (!dirty()) { S.registry = await loadSources(); S.original = JSON.stringify(S.registry); }
-    S.runs = await recentRuns().catch(() => []);
   } catch (e) { S.error = e.message; }
   render();
 }
@@ -57,17 +55,12 @@ function render() {
   root.innerHTML = String(html`
   <header class="bar">
     <a class="logo" href="/">do<i>.</i></a><span class="tag">admin</span>
-    <span class="conn ${backendKind}">${backendKind === 'github' ? '🐙' : '🛠️'} ${repoLabel()}</span>
+    <span class="conn ${backendKind}">${backendKind === 'worker' ? '☁️' : '🛠️'} ${repoLabel()}</span>
     <span class="grow"></span>
-    ${backendKind === 'github' ? html`<button class="btn ghost" data-token>${getToken() ? '🔑 Token' : '🔑 Connect GitHub'}</button>` : ''}
-    <button class="btn" data-run ${S.busy ? 'disabled' : ''}>${S.busy === 'run' ? '⏳ Running…' : '▶ Run fetch'}</button>
+    ${backendKind === 'worker' ? html`<button class="btn ghost" data-history ${S.busy ? 'disabled' : ''}>🕘 History</button>` : html`<button class="btn" data-run ${S.busy ? 'disabled' : ''}>${S.busy === 'run' ? '⏳ Running…' : '▶ Run fetch'}</button>`}
     <button class="btn primary" data-save ${!dirty() || S.busy ? 'disabled' : ''}>${S.busy === 'save' ? '⏳ Saving…' : dirty() ? `💾 Save ${changes()} change${changes() === 1 ? '' : 's'}` : 'Saved'}</button>
   </header>
   <main>
-    ${needsToken() ? html`<section class="panel callout"><h2>Connect to GitHub</h2>
-      <p>Sources live in <code>sources/sources.json</code> in the repo. Saving commits that file, and the push starts the fetch workflow.</p>
-      <p>Create a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">fine-grained token</a> for <b>${repoLabel()}</b> only, with <b>Contents: read & write</b> and <b>Actions: read & write</b>. It is stored in this browser only.</p>
-      <button class="btn primary" data-token>Paste token</button></section>` : ''}
     ${S.error ? html`<section class="panel callout bad"><b>Problem:</b> ${S.error}</section>` : ''}
 
     <section class="tiles">
@@ -78,8 +71,6 @@ function render() {
       <div class="tile"><small>Last run</small><b>${h ? relTime(h.run.startedAt) : '—'}</b><em>${h ? `${h.run.trigger} · ${(h.run.durationMs / 1000).toFixed(1)} s${h.run.fixtures ? ' · fixtures' : ''}` : 'never'}</em></div>
       ${aiTile(h?.run?.ai)}
     </section>
-
-    ${S.runs.length ? html`<section class="panel runs"><h3>Recent workflow runs</h3>${S.runs.map((r) => html`<a href="${r.url}" target="_blank" rel="noopener" class="run ${r.conclusion || r.status}">${r.conclusion === 'success' ? '✓' : r.conclusion === 'failure' ? '✗' : '⏳'} ${r.event} · ${relTime(r.at)}</a>`)}</section>` : ''}
 
     ${!S.registry ? '' : html`<section class="panel">
       <div class="toolbar">
@@ -154,7 +145,7 @@ function row(s, h) {
     <span class="num">${(h.count ?? 0).toLocaleString()}</span>
     <span>${h.lastRun ? relTime(h.lastRun) : '—'}<small>${h.durationMs != null ? `${h.durationMs} ms` : ''}${h.lastSuccess && h.status === 'error' ? ` · ok ${relTime(h.lastSuccess)}` : ''}</small></span>
     <span class="spark" aria-label="Last ${hist.length} runs">${hist.slice(-24).map((r) => html`<i class="${r.ok ? 'ok' : 'bad'}" style="height:${r.ok ? Math.max(12, Math.round(((r.count || 0) / max) * 100)) : 100}%" title="${new Date(r.t).toLocaleString()} · ${r.ok ? `${r.count} items` : r.err || 'error'}"></i>`)}</span>
-    <span class="acts"><button class="btn small" data-edit="${s.id}">Edit</button><button class="btn small ghost" data-runone="${s.id}" title="Fetch this source now">▶</button></span>
+    <span class="acts"><button class="btn small" data-edit="${s.id}">Edit</button>${backendKind === 'dev' ? html`<button class="btn small ghost" data-runone="${s.id}" title="Fetch this source now">▶</button>` : ''}</span>
   </div>`;
 }
 
@@ -268,18 +259,22 @@ function openEditor(existingId) {
   });
 }
 
-function tokenDialog() {
+async function historyDialog() {
+  let items;
+  try { items = await listHistory(); } catch (err) { toast(`History failed: ${err.message}`, { ms: 8000 }); return; }
   const close = sheet(() => html`
-    <form class="editor" data-tok>
-      <div class="sheet-head"><h2>GitHub token</h2><button type="button" class="icon" data-close aria-label="Close">✕</button></div>
+    <div class="editor">
+      <div class="sheet-head"><h2>Saved versions</h2><button type="button" class="icon" data-close aria-label="Close">✕</button></div>
       <div class="sheet-body">
-        <p class="muted">Fine-grained token, repository <b>${repoLabel()}</b> only: Contents read/write, Actions read/write. Kept in this browser's local storage.</p>
-        <label>Token<input type="password" autocomplete="off" data-tokv value="${getToken()}" placeholder="github_pat_…"></label>
+        <p class="muted">Every save is kept in S3. Loading a version puts it in the editor; save to restore it.</p>
+        ${items.length ? items.map((v) => html`<p class="toolbar"><span>${new Date(v.at).toLocaleString()} · ${relTime(v.at)} · ${(v.size / 1024).toFixed(1)} KB</span><span class="grow"></span><button type="button" class="btn small" data-load="${v.name}">Load</button></p>`) : html`<p class="muted">No saved versions yet.</p>`}
       </div>
-      <div class="sheet-foot">${getToken() ? html`<button type="button" class="btn danger" data-forget>Forget</button>` : ''}<span class="grow"></span><button class="btn primary" type="submit">Save token</button></div>
-    </form>`, { label: 'GitHub token' });
-  close.el.addEventListener('submit', (e) => { e.preventDefault(); setToken(close.el.querySelector('[data-tokv]').value); close(); load(); });
-  close.el.addEventListener('click', (e) => { if (e.target.closest('[data-forget]')) { setToken(''); close(); load(); } });
+    </div>`, { label: 'Saved versions' });
+  close.el.addEventListener('click', async (e) => {
+    const name = e.target.closest('[data-load]')?.dataset.load;
+    if (!name || (dirty() && !confirm('Discard your unsaved changes and load this version?'))) return;
+    try { S.registry = await loadSnapshot(name); close(); render(); toast('Version loaded. Save to restore it.', { ms: 6000 }); } catch (err) { toast(`Load failed: ${err.message}`, { ms: 8000 }); }
+  });
 }
 
 // ---------------- events ----------------
@@ -290,7 +285,7 @@ root.addEventListener('click', async (e) => {
   if (t.dataset.status) { S.filter.status = t.dataset.status; render(); }
   if (t.dataset.edit) openEditor(t.dataset.edit);
   if (t.hasAttribute('data-add')) openEditor(null);
-  if (t.hasAttribute('data-token')) tokenDialog();
+  if (t.hasAttribute('data-history')) historyDialog();
   if (t.hasAttribute('data-run') || t.dataset.runone) {
     if (dirty() && !confirm('You have unsaved changes; the fetch uses the saved sources. Run anyway?')) return;
     S.busy = 'run'; render();
@@ -298,11 +293,9 @@ root.addEventListener('click', async (e) => {
     S.busy = ''; await load();
   }
   if (t.hasAttribute('data-save')) {
-    const msg = backendKind === 'github' ? prompt('Commit message', `admin: update sources (${changes()} change${changes() === 1 ? '' : 's'})`) : 'save';
-    if (!msg) return;
     S.busy = 'save'; render();
     try {
-      const out = await saveSources(S.registry, msg);
+      const out = await saveSources(S.registry);
       S.original = JSON.stringify(S.registry);
       toast(out, { ms: 6000 });
       if (backendKind === 'dev') { S.busy = 'run'; render(); await runFetch(null); }

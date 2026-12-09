@@ -1,5 +1,5 @@
-// sources/sources.json: the admin-managed list of sources. Edited from /admin (committed through the
-// GitHub API) or by hand. Validation errors stop the run: a broken registry should never publish.
+// sources/sources.json: the list of sources. In CI it is downloaded from S3 (admin/config/sources.json,
+// written by /admin through the admin API); locally it is the repo copy. Validation errors stop the run: a broken registry should never publish.
 import { readFile } from 'node:fs/promises';
 import { ADAPTERS } from './adapters/index.mjs';
 

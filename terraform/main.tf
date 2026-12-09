@@ -127,3 +127,94 @@ resource "cloudflare_zero_trust_access_application" "admin" {
     include    = [for e in var.admin_emails : { email = { email = e } }]
   }]
 }
+
+# ---------------- Admin API: Cloudflare Worker → S3 sources registry ----------------
+# Workers have no AWS identity, so the Worker holds keys for a user that can only assume the role that owns the object.
+locals {
+  sources_key    = "admin/config/sources.json"
+  history_prefix = "admin/config/history/"
+}
+
+resource "aws_iam_user" "admin_api" {
+  name = "do-admin-api"
+}
+
+resource "aws_iam_access_key" "admin_api" {
+  user = aws_iam_user.admin_api.name
+}
+
+data "aws_iam_policy_document" "admin_api_trust" {
+  statement {
+    actions = ["sts:AssumeRole"]
+    principals {
+      type        = "AWS"
+      identifiers = [aws_iam_user.admin_api.arn]
+    }
+  }
+}
+
+resource "aws_iam_role" "admin_api" {
+  name               = "do-admin-api"
+  assume_role_policy = data.aws_iam_policy_document.admin_api_trust.json
+}
+
+resource "aws_iam_role_policy" "admin_api" {
+  name = "do-sources-rw"
+  role = aws_iam_role.admin_api.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      { Effect = "Allow", Action = ["s3:GetObject", "s3:PutObject"], Resource = ["${aws_s3_bucket.site.arn}/${local.sources_key}", "${aws_s3_bucket.site.arn}/${local.history_prefix}*"] },
+      { Effect = "Allow", Action = "s3:ListBucket", Resource = aws_s3_bucket.site.arn, Condition = { StringEquals = { "s3:prefix" = local.history_prefix } } },
+    ]
+  })
+}
+
+resource "aws_iam_user_policy" "admin_api" {
+  name = "do-assume-admin-api"
+  user = aws_iam_user.admin_api.name
+  policy = jsonencode({
+    Version   = "2012-10-17"
+    Statement = [{ Effect = "Allow", Action = "sts:AssumeRole", Resource = aws_iam_role.admin_api.arn }]
+  })
+}
+
+data "cloudflare_zone" "site" {
+  zone_id = var.zone_id
+}
+
+data "cloudflare_zero_trust_organization" "this" {
+  account_id = data.cloudflare_zone.site.account.id
+}
+
+resource "cloudflare_workers_script" "admin_api" {
+  account_id         = data.cloudflare_zone.site.account.id
+  script_name        = "do-admin-api"
+  content            = file("${path.module}/../worker/admin-api.mjs")
+  main_module        = "admin-api.mjs"
+  compatibility_date = "2026-12-01"
+  bindings = [
+    { type = "plain_text", name = "TEAM_DOMAIN", text = data.cloudflare_zero_trust_organization.this.auth_domain },
+    { type = "plain_text", name = "ACCESS_AUD", text = cloudflare_zero_trust_access_application.admin.aud },
+    { type = "plain_text", name = "REGION", text = var.aws_region },
+    { type = "plain_text", name = "ROLE_ARN", text = aws_iam_role.admin_api.arn },
+    { type = "plain_text", name = "BUCKET", text = aws_s3_bucket.site.id },
+    { type = "plain_text", name = "SOURCES_KEY", text = local.sources_key },
+    { type = "secret_text", name = "AWS_ACCESS_KEY_ID", text = aws_iam_access_key.admin_api.id },
+    { type = "secret_text", name = "AWS_SECRET_ACCESS_KEY", text = aws_iam_access_key.admin_api.secret },
+  ]
+}
+
+resource "cloudflare_workers_script_subdomain" "admin_api" {
+  account_id       = data.cloudflare_zone.site.account.id
+  script_name      = cloudflare_workers_script.admin_api.script_name
+  enabled          = false
+  previews_enabled = false
+}
+
+# Covered by the Access app on /admin; the Worker also verifies the Access JWT.
+resource "cloudflare_workers_route" "admin_api" {
+  zone_id = var.zone_id
+  pattern = "${var.hostname}/admin/api/*"
+  script  = cloudflare_workers_script.admin_api.script_name
+}

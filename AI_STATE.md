@@ -3,20 +3,22 @@
 ## Purpose & stack
 - "do": find things to do. Mobile-first PWA + desktop layout; admin for sources at `/admin/`.
 - Node 22 ESM, no framework; esbuild bundle; static S3 website + Cloudflare (DNS, cache, Zero Trust Access on `/admin`).
-- Data pipeline: GitHub Actions `fetch.yml` (cron every 3 h, on sources push, on dispatch from admin) → `out/` → bucket.
+- Data pipeline: GitHub Actions `fetch.yml` (cron every 3 h, on fetcher/curated push, manual dispatch) reads the registry from S3 → `out/` → bucket.
 
 ## Key files
 - `shared/rank.js` — recommendation engine (filters + weighted score + diversity)
 - `fetcher/run.mjs` — fetch/normalize/tile/health/publish
-- `sources/sources.json` — registry (Israel bbox default; Hebcal Tel Aviv; OSM culture/outdoors/active/food/stations; TMDB IL; Claude ideas; curated; Ticketmaster + iCal template disabled)
+- `sources/sources.json` — seed/local-dev copy of the registry; the live one is `s3://do.maimons.dev/admin/config/sources.json` (Israel bbox default; Hebcal Tel Aviv; OSM culture/outdoors/active/food/stations; TMDB IL; Claude ideas; curated; Ticketmaster + iCal template disabled)
 - `web/js/views/discover.js` — plan sentence + pickers + results
-- `web/admin/admin.js`, `web/admin/backend.js` — admin UI, GitHub commit/dispatch
+- `web/admin/admin.js`, `web/admin/backend.js` — admin UI; talks to the dev server or the admin API
+- `worker/admin-api.mjs` — Cloudflare Worker on `/admin/api/*`: Access JWT check, SigV4 by hand, S3 registry + history
 - `terraform/main.tf` — infra for this app (state key `platform/prod/do.tfstate`)
 
 ## Decisions
 - Terraform needs >= 1.10 (S3 lockfile); the zone is SSL strict, so `cloudflare_ruleset.ssl_flexible` sets flexible for this host only and is the zone's single `http_config_settings` ruleset (add other hosts' config rules there). The S3 bucket was created outside Terraform and imported.
 - Static-only first (user's choice); the maimons-infra EC2 host is the fallback if a server is ever needed (e.g. per-user AI, private APIs, write endpoints).
-- Admin writes go through the GitHub API with a fine-grained PAT stored in the admin's browser (Contents + Actions on this repo only); Cloudflare Access guards the page.
+- Admin writes go through the admin API Worker (no GitHub involvement, owner's choice): Access guards `/admin`, the Worker re-verifies the Access JWT (team domain + app AUD bindings). It uses IAM user `do-admin-api` (keys as Worker secrets, can only AssumeRole) → role `do-admin-api` (Get/Put on `admin/config/sources.json` and `admin/config/history/*`, List on the history prefix). Every save writes an immutable snapshot `admin/config/history/<iso>.json`; snapshots instead of S3 versions because the bucket-wide lifecycle expires noncurrent versions after 14 days. Saves take effect at the next scheduled fetch (≤ 3 h); there is no fetch button in production.
+- `deploy.yml` must also never delete `admin/config/`.
 - Weather is a "client" source: the phone calls Open-Meteo; the fetcher only health-checks it.
 - AI runs only in CI (never per user) through `fetcher/ai/engine.mjs` (cookbook design: free = claude-haiku-5-5, premium = claude-sonnet-5-5 with only ANTHROPIC_API_KEY; AI_FREE_*/AI_PREMIUM_* overrides). Used by the idea generator and by translation (he↔en fill, cached in admin/data/translations.json, 300 items/run cap).
 - Local dev runs in Docker (owner's preference): compose `app` (dev, :5173), `test`, `preview` (nginx, :8080).
@@ -57,3 +59,7 @@
 ### 2026-12-09 — First deploy
 - Repo pushed to github.com/maimon33/do; Terraform applied (bucket imported, DNS, Access on /admin, flexible-SSL config rule for the 525).
 - Only Cloudflare secrets are set; TMDB/Anthropic/Ticketmaster secrets still to add (fetch sources that need them fail until then).
+
+### 2026-12-10 — Admin API Worker, sources registry in S3
+- Admin saves/loads via `worker/admin-api.mjs` (Terraform-deployed; workers.dev off); fetch.yml downloads the registry from S3; GitHub token/dispatch removed from the admin.
+- Open: history listing reads one ListObjectsV2 page (first 1000 snapshots); after 1000 saves it needs pagination or pruning.

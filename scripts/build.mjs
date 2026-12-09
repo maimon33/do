@@ -57,7 +57,7 @@ const acss = adminOut.find((p) => /admin\/assets\/admin-styles-.*\.css$/.test(p)
 let ahtml = await readFile(join(WEB, 'admin', 'index.html'), 'utf8');
 ahtml = ahtml.replace('href="admin.css"', `href="/${acss}"`).replace('<script type="module" src="admin.js"></script>', `<script type="module" src="/${ajs}"></script>`).replace('src="config.js"', 'src="/admin/config.js"');
 await writeFile(join(OUT, 'admin', 'index.html'), ahtml);
-const adminCfg = { backend: 'github', repo: env.ADMIN_REPO || env.GITHUB_REPOSITORY || 'maimon33/do', branch: env.ADMIN_BRANCH || 'main', path: 'sources/sources.json', workflow: 'fetch.yml' };
+const adminCfg = { backend: 'worker' };
 await writeFile(join(OUT, 'admin', 'config.js'), `window.DO_ADMIN=${JSON.stringify(adminCfg)};\n`);
 await writeFile(join(OUT, 'admin', 'adapters.json'), JSON.stringify(describeAdapters()));
 

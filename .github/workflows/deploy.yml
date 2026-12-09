@@ -1,6 +1,6 @@
 name: Deploy app
 
-# push to main: test → build → sync dist/ to the S3 bucket (data/ and admin/data/ belong to fetch.yml) → purge Cloudflare.
+# push to main: test → build → sync dist/ to the S3 bucket (data/ and admin/data/ belong to fetch.yml, admin/config/ to the admin API) → purge Cloudflare.
 on:
   push:
     branches: [main]
@@ -60,7 +60,7 @@ jobs:
           aws s3 sync dist/ "s3://$BUCKET/" --exclude "assets/*" --exclude "admin/assets/*" \
             --cache-control "no-cache"
           # remove files that are no longer built, but never the fetcher's data
-          aws s3 sync dist/ "s3://$BUCKET/" --delete --exclude "data/*" --exclude "admin/data/*" --size-only
+          aws s3 sync dist/ "s3://$BUCKET/" --delete --exclude "data/*" --exclude "admin/data/*" --exclude "admin/config/*" --size-only
 
       - name: Purge Cloudflare cache
         run: |

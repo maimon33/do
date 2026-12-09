@@ -9,7 +9,7 @@ Live (once deployed): [do.maimons.dev](https://do.maimons.dev) · admin: `/admin
 - **Static only.** The app, its data and the admin are files in one S3 bucket behind Cloudflare. No server.
 - **The phone does the thinking.** It loads a published catalog and ranks it on the device (`shared/rank.js`) against your choices, live weather (Open-Meteo, called from the phone) and Shabbat/holiday times.
 - **Sources are data.** `sources/sources.json` lists every external source (Hebcal, OpenStreetMap, TMDB, Claude-generated ideas, iCal feeds, any JSON API, your curated lists…). A scheduled GitHub Action (`fetch.yml`) pulls them, normalizes everything to one item shape, scores each source's health, and publishes JSON to the bucket.
-- **Admin.** `/admin/` manages sources (enable, weight 0–100, edit config, add new), shows measured quality, errors and run history, and can trigger a fetch. Saving commits `sources/sources.json` through the GitHub API; the push runs the fetch.
+- **Admin.** `/admin/` manages sources (enable, weight 0–100, edit config, add new), shows measured quality, errors and run history, and can trigger a fetch. Saving goes through an Access-protected Cloudflare Worker that writes the registry to S3 and keeps every saved version; the next scheduled fetch uses it.
 
 ## Quick start (Docker)
 

@@ -6,13 +6,14 @@ External sources are fetched by a scheduled GitHub Action, not a server. See als
 ## Layout
 - `shared/` — pure ESM used by BOTH the fetcher (Node) and the client (bundled): `taxonomy.js` (interests, moods, transport, OSM tag rules), `schema.js` (item shape + `normalizeItem`), `time.js` (windows; weekend = Fri+Sat), `geo.js` (travel estimates), `rank.js` (the engine).
 - `fetcher/` — `run.mjs` (CLI + `run()`), `ai/engine.mjs` (cookbook-style AI providers/tiers/usage), `translate.mjs` (AI he↔en fill, cached, capped), `registry.mjs` (validates `sources/sources.json`), `health.mjs` (autoScore), `http.mjs` (fixtures mode), `adapters/*.mjs`, `lib/ics.mjs`.
-- `sources/sources.json` — the source registry. Edited by `/admin` (GitHub API commit) or by hand.
+- `sources/sources.json` — local/seed copy of the source registry. The live registry is `admin/config/sources.json` in the bucket, edited by `/admin` through the admin API (snapshots in `admin/config/history/`); fetch.yml downloads it.
 - `data/curated/*.json` — hand-written items (curated adapter).
-- `web/` — client (vanilla JS, no framework): `js/main.js` shell + hash routes, `js/views/*`, `js/data.js` (catalog + weather), `sw.js`, `app.css`. `web/admin/` — admin UI (`backend.js` = dev server or GitHub API).
+- `web/` — client (vanilla JS, no framework): `js/main.js` shell + hash routes, `js/views/*`, `js/data.js` (catalog + weather), `sw.js`, `app.css`. `web/admin/` — admin UI (`backend.js` = dev server or admin API).
+- `worker/admin-api.mjs` — Cloudflare Worker behind Access on `/admin/api/*`; verifies the Access JWT and reads/writes the registry in S3 via an assumed IAM role.
 - `scripts/build.mjs` (esbuild → `dist/`), `scripts/dev.mjs` (dev server + `/__dev/*` admin API).
 - `Dockerfile`, `docker-compose.yml`, `docker/nginx.conf` — local dev/test/preview in containers.
 - `test/` — `node --test`; `test/fixtures/` = recorded API responses with date placeholders (`{{date:+1}}`, `{{ics:+0T2100}}`, `{{fri:T1617}}`) + `demo-sources.json` (fixtures-only sources).
-- `terraform/` — bucket, Cloudflare DNS, Access app on `/admin`, bucket write policy for the GitHub role.
+- `terraform/` — bucket, Cloudflare DNS, Access app on `/admin`, bucket write policy for the GitHub role, admin API Worker + its IAM user/role, flexible-SSL config rule.
 
 ## Conventions
 - Adapters return raw objects; `normalizeItem` is the only gate into published data. Never publish secrets: keys come from env (`${env.X}` in json adapter config).
@@ -20,7 +21,7 @@ External sources are fetched by a scheduled GitHub Action, not a server. See als
 - A failing source keeps its previous files (`stale: true` in the manifest); CI fails only when every enabled source fails.
 - Sources with > 1500 geo items are split into 0.5° tiles; the client loads tiles within ~60 km.
 - Ranking must stay pure/synchronous (runs on phones). Israel rules: weekend Fri–Sat; no trains/buses when the outing starts inside Shabbat/yom tov (Hebcal candles→havdalah).
-- Bucket layout: `/data/*` public (fetch.yml), `/admin/*` behind Access, everything else from deploy.yml. deploy.yml must never delete `data/` or `admin/data/`.
+- Bucket layout: `/data/*` public (fetch.yml), `/admin/*` behind Access, everything else from deploy.yml. deploy.yml must never delete `data/`, `admin/data/` or `admin/config/`.
 - Escape all HTML through `html```; `raw()` only for trusted strings.
 - **Languages (en + he, RTL):** every UI string lives in `web/js/i18n.js` (`STRINGS.en` / `STRINGS.he`, same keys and `{params}` — a test enforces it); taxonomy labels in `LABELS.he`. The choice is stored in `localStorage['do:lang']` (first visit follows the browser) and sets `<html lang dir>`. `shared/rank.js` returns reasons as `{ k, p, tone }`; `views/common.js#reasonText` words them. Item text in Hebrew comes from sources as `item.he.{title,subtitle,description,address,city}` (niqqud stripped by `normalizeItem`); read item text with `loc(item, field)`. CSS uses logical properties (`margin-inline-*`, `inset-inline-*`, `text-align: start`); arrows that must mirror get `.flip`. Wrap mixed-script fragments in `\u2068…\u2069` or `<bdi>`, time ranges in `\u2066…\u2069`.
 - AI translation runs after fetching, per source policy (`translate: auto|on|off`, auto = event/idea/movie/holiday). Cache: `admin/data/translations.json`. Budget: `defaults.translate.maxItemsPerRun`. Never fail a run on AI errors. Any new AI use goes through `ai.complete(prompt, { task, tier })` so usage and cost are recorded.

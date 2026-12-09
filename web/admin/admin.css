@@ -44,10 +44,6 @@ main { max-width: 1400px; margin: 0 auto; padding: 20px 24px 60px; display: grid
 .tile em { font-style: normal; color: var(--muted); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tile.bad { background: var(--bad-soft); border-color: transparent; } .tile.bad b { color: var(--bad); }
 .tile.ok b { color: var(--ok); } .tile.warn { background: var(--warn-soft); border-color: transparent; }
-.runs { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 10px 16px; }
-.runs h3 { margin: 0 8px 0 0; font-size: 13px; }
-.run { font-size: 12.5px; padding: 3px 9px; border-radius: 999px; background: var(--bg); text-decoration: none; }
-.run.success { color: var(--ok); } .run.failure { color: var(--bad); }
 
 .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
 .toolbar h2 { margin-right: 6px; }

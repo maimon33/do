@@ -1,15 +1,14 @@
 name: Fetch sources
 
-# Pulls every enabled source in sources/sources.json, normalizes, scores health and publishes
-# data/ (public) + admin/data/ (behind Cloudflare Access) to the bucket.
-# Runs every 3 hours, when sources change (the admin commits sources/sources.json), or on demand.
+# Pulls every enabled source in the registry (s3://do.maimons.dev/admin/config/sources.json, written by the admin API),
+# normalizes, scores health and publishes data/ (public) + admin/data/ (behind Cloudflare Access) to the bucket.
+# Runs every 3 hours, on fetcher/curated changes, or on demand (the admin dispatches it after every save).
 on:
   schedule:
     - cron: "17 */3 * * *"
   push:
     branches: [main]
     paths:
-      - "sources/**"
       - "data/curated/**"
       - "fetcher/**"
       - ".github/workflows/fetch.yml"
@@ -57,8 +56,9 @@ jobs:
           aws-region: ${{ env.AWS_REGION }}
           audience: sts.amazonaws.com
 
-      - name: Download previous state
+      - name: Download sources registry and previous state
         run: |
+          aws s3 cp "s3://$BUCKET/admin/config/sources.json" sources/sources.json --only-show-errors
           mkdir -p out/data out/admin/data
           aws s3 sync "s3://$BUCKET/data/" out/data/ --only-show-errors || true
           aws s3 sync "s3://$BUCKET/admin/data/" out/admin/data/ --only-show-errors || true
@@ -84,7 +84,7 @@ jobs:
           args=(--trigger "${{ github.event_name }}")
           [ -n "$ONLY" ] && args+=(--only "$ONLY")
           [ "$FORCE" = "true" ] && args+=(--force)
-          # a push that changed sources refetches everything it touched
+          # a push that changed the fetcher or curated data refetches everything
           [ "${{ github.event_name }}" = "push" ] && args+=(--force)
           node fetcher/run.mjs "${args[@]}"
 
