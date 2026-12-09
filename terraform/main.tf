@@ -282,7 +282,7 @@ resource "aws_iam_role_policy" "fetch" {
       { Effect = "Allow", Action = "s3:ListBucket", Resource = aws_s3_bucket.site.arn, Condition = { StringLike = { "s3:prefix" = ["data/*", "admin/data/*"] } } },
       { Effect = "Allow", Action = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"], Resource = ["${aws_s3_bucket.site.arn}/data/*", "${aws_s3_bucket.site.arn}/admin/data/*"] },
       { Effect = "Allow", Action = "s3:GetObject", Resource = "${aws_s3_bucket.site.arn}/${local.sources_key}" },
-      { Effect = "Allow", Action = "ssm:GetParametersByPath", Resource = "arn:aws:ssm:${var.aws_region}:${data.aws_caller_identity.current.account_id}:parameter${trimsuffix(local.fetch_ssm_prefix, "/")}" },
+      { Effect = "Allow", Action = "ssm:GetParametersByPath", Resource = "arn:aws:ssm:${var.aws_region}:${data.aws_caller_identity.current.account_id}:parameter${local.fetch_ssm_prefix}" },
     ]
   })
 }
