@@ -1,0 +1,60 @@
+{
+  "note": "Extra sources used only with --fixtures (local demo / tests). Never published from CI.",
+  "sources": [
+    {
+      "id": "demo-events",
+      "name": "Demo events feed (.ics)",
+      "adapter": "ical",
+      "kind": "event",
+      "weight": 60,
+      "config": {
+        "url": "https://example.com/demo.ics",
+        "categories": [
+          "events"
+        ],
+        "moods": [
+          "social",
+          "festive"
+        ]
+      },
+      "attribution": "Sample data"
+    },
+    {
+      "id": "demo-ticketmaster",
+      "name": "Demo Ticketmaster",
+      "adapter": "ticketmaster",
+      "kind": "event",
+      "weight": 50,
+      "config": {},
+      "attribution": "Sample data"
+    },
+    {
+      "id": "demo-hebrew-feed",
+      "name": "Demo Hebrew-only feed (JSON)",
+      "adapter": "json",
+      "kind": "event",
+      "weight": 55,
+      "config": {
+        "url": "https://example.com/he.json",
+        "fixture": "json-feed-he.json",
+        "itemsPath": "result.records",
+        "kind": "event",
+        "map": {
+          "id": "_id",
+          "title": "name",
+          "description": "desc",
+          "start": "date",
+          "lat": "lat",
+          "lon": "lon"
+        },
+        "categories": [
+          "events"
+        ],
+        "moods": [
+          "social"
+        ]
+      },
+      "attribution": "Sample data"
+    }
+  ]
+}

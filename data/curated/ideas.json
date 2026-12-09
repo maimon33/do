@@ -1,0 +1,946 @@
+{
+ "note": "Hand-picked ideas. Same fields as any item (see shared/schema.js). kind defaults to idea. slot = hours of day when it makes sense [from, to], to may pass 24.",
+ "items": [
+  {
+   "title": "Bake challah together",
+   "description": "Braid a challah from scratch; it's ready in time for Friday dinner.",
+   "categories": [
+    "home",
+    "food",
+    "family"
+   ],
+   "moods": [
+    "cozy"
+   ],
+   "audience": [
+    "kids",
+    "partner"
+   ],
+   "indoor": true,
+   "price": 0,
+   "duration": 180,
+   "icon": "🍞",
+   "he": {
+    "title": "אופים חלה ביחד",
+    "description": "קולעים חלה מאפס – מוכנה בדיוק לארוחת שישי."
+   },
+   "slot": [
+    8,
+    18
+   ]
+  },
+  {
+   "title": "Fry sufganiyot or latkes",
+   "description": "Doughnuts or potato pancakes, a Chanukah classic. Invite the neighbors.",
+   "categories": [
+    "home",
+    "food",
+    "family"
+   ],
+   "moods": [
+    "festive",
+    "cozy"
+   ],
+   "audience": [
+    "kids",
+    "friends",
+    "partner"
+   ],
+   "indoor": true,
+   "price": 1,
+   "duration": 90,
+   "icon": "🍩",
+   "holidays": [
+    "Chanukah"
+   ],
+   "he": {
+    "title": "מטגנים סופגניות או לביבות",
+    "description": "סופגניות או לביבות תפוחי אדמה – קלאסיקה של חנוכה. מזמינים גם את השכנים."
+   },
+   "slot": [
+    15,
+    21
+   ]
+  },
+  {
+   "title": "Make a hanukkiah from clay or LEGO",
+   "description": "A craft for kids that you'll actually light tonight.",
+   "categories": [
+    "home",
+    "family",
+    "art"
+   ],
+   "moods": [
+    "festive",
+    "curious"
+   ],
+   "audience": [
+    "kids"
+   ],
+   "indoor": true,
+   "price": 0,
+   "duration": 60,
+   "icon": "🕎",
+   "holidays": [
+    "Chanukah"
+   ],
+   "he": {
+    "title": "בונים חנוכייה מחימר או מלגו",
+    "description": "יצירה לילדים שתדליקו עוד הערב."
+   },
+   "slot": [
+    9,
+    19
+   ]
+  },
+  {
+   "title": "Walk to see the city's hanukkiot",
+   "description": "Stroll around after dark and spot menorahs in the windows.",
+   "categories": [
+    "culture",
+    "family"
+   ],
+   "moods": [
+    "festive",
+    "chill"
+   ],
+   "audience": [],
+   "indoor": false,
+   "price": 0,
+   "duration": 60,
+   "icon": "✨",
+   "holidays": [
+    "Chanukah"
+   ],
+   "he": {
+    "title": "סיבוב חנוכיות בעיר",
+    "description": "יוצאים אחרי החושך ומחפשים חנוכיות בחלונות."
+   },
+   "slot": [
+    17,
+    22
+   ]
+  },
+  {
+   "title": "Sunset at the closest viewpoint",
+   "description": "Bring a thermos and stay until the sky goes pink.",
+   "categories": [
+    "nature"
+   ],
+   "moods": [
+    "romantic",
+    "chill"
+   ],
+   "audience": [],
+   "indoor": false,
+   "price": 0,
+   "duration": 60,
+   "icon": "🌅",
+   "weather": "sun",
+   "he": {
+    "title": "שקיעה בתצפית הקרובה",
+    "description": "לוקחים תרמוס ונשארים עד שהשמיים נצבעים בוורוד."
+   },
+   "slot": [
+    15,
+    19
+   ]
+  },
+  {
+   "title": "Sunrise swim",
+   "description": "Get to the beach before 7, swim, then coffee on the boardwalk.",
+   "categories": [
+    "beach",
+    "sport"
+   ],
+   "moods": [
+    "active",
+    "adventurous"
+   ],
+   "audience": [
+    "solo",
+    "partner",
+    "friends"
+   ],
+   "indoor": false,
+   "price": 0,
+   "duration": 90,
+   "icon": "🌊",
+   "weather": "sun",
+   "he": {
+    "title": "שחייה עם הזריחה",
+    "description": "מגיעים לים לפני שבע, שוחים, ואז קפה בטיילת."
+   },
+   "slot": [
+    5,
+    9
+   ]
+  },
+  {
+   "title": "Picnic in the park",
+   "description": "Pack a mat, hummus, fruit and a frisbee.",
+   "categories": [
+    "nature",
+    "food",
+    "family"
+   ],
+   "moods": [
+    "chill",
+    "social"
+   ],
+   "audience": [],
+   "indoor": false,
+   "price": 1,
+   "duration": 120,
+   "icon": "🧺",
+   "weather": "sun",
+   "he": {
+    "title": "פיקניק בפארק",
+    "description": "מחצלת, חומוס, פירות ופריזבי."
+   },
+   "slot": [
+    10,
+    18
+   ]
+  },
+  {
+   "title": "Bike the promenade",
+   "description": "Rent a city bike and ride the coastline end to end.",
+   "categories": [
+    "sport",
+    "beach"
+   ],
+   "moods": [
+    "active"
+   ],
+   "audience": [],
+   "indoor": false,
+   "price": 1,
+   "duration": 90,
+   "icon": "🚲",
+   "weather": "sun",
+   "he": {
+    "title": "רכיבה לאורך הטיילת",
+    "description": "שוכרים אופניים עירוניים ורוכבים לאורך החוף מקצה לקצה."
+   },
+   "slot": [
+    7,
+    19
+   ]
+  },
+  {
+   "title": "Shuk breakfast crawl",
+   "description": "Graze through the market: burekas, fresh juice, halva.",
+   "categories": [
+    "food",
+    "shopping"
+   ],
+   "moods": [
+    "social",
+    "curious"
+   ],
+   "audience": [],
+   "indoor": false,
+   "price": 1,
+   "duration": 90,
+   "icon": "🥙",
+   "he": {
+    "title": "ארוחת בוקר בשוק",
+    "description": "מטעימים לאורך השוק: בורקס, מיץ טבעי, חלבה."
+   },
+   "slot": [
+    8,
+    13
+   ]
+  },
+  {
+   "title": "Try a cuisine you've never had",
+   "description": "Pick a restaurant on a street you never go to.",
+   "categories": [
+    "food"
+   ],
+   "moods": [
+    "curious",
+    "adventurous"
+   ],
+   "audience": [],
+   "indoor": true,
+   "price": 2,
+   "duration": 75,
+   "icon": "🍜",
+   "he": {
+    "title": "מטבח שעוד לא טעמתם",
+    "description": "בוחרים מסעדה ברחוב שאף פעם לא עוברים בו."
+   },
+   "slot": [
+    12,
+    23
+   ]
+  },
+  {
+   "title": "Cook a 'mystery basket' dinner",
+   "description": "Everyone brings three ingredients; make one meal from them.",
+   "categories": [
+    "home",
+    "food"
+   ],
+   "moods": [
+    "social",
+    "adventurous"
+   ],
+   "audience": [
+    "friends",
+    "partner"
+   ],
+   "indoor": true,
+   "price": 1,
+   "duration": 120,
+   "icon": "🧑‍🍳",
+   "he": {
+    "title": "ארוחת \"סל מסתורין\"",
+    "description": "כל אחד מביא שלושה מצרכים – ומבשלים מהם ארוחה אחת."
+   },
+   "slot": [
+    17,
+    22
+   ]
+  },
+  {
+   "title": "Board-game night",
+   "description": "Classics, snacks, and one new game someone has to learn.",
+   "categories": [
+    "home"
+   ],
+   "moods": [
+    "social",
+    "cozy"
+   ],
+   "audience": [
+    "friends",
+    "partner",
+    "kids"
+   ],
+   "indoor": true,
+   "price": 0,
+   "duration": 180,
+   "icon": "🎲",
+   "he": {
+    "title": "ערב משחקי קופסה",
+    "description": "קלאסיקות, נשנושים, ומשחק חדש אחד שמישהו צריך ללמוד."
+   },
+   "slot": [
+    18,
+    25
+   ]
+  },
+  {
+   "title": "Living-room film festival",
+   "description": "Pick a theme, three short films, make a printed program.",
+   "categories": [
+    "home",
+    "cinema"
+   ],
+   "moods": [
+    "cozy",
+    "chill"
+   ],
+   "audience": [
+    "partner",
+    "friends",
+    "kids"
+   ],
+   "indoor": true,
+   "price": 0,
+   "duration": 180,
+   "icon": "🍿",
+   "he": {
+    "title": "פסטיבל סרטים בסלון",
+    "description": "בוחרים נושא, שלושה סרטים קצרים, ומדפיסים תוכנייה."
+   },
+   "slot": [
+    17,
+    25
+   ]
+  },
+  {
+   "title": "Blanket-fort movie night",
+   "description": "Pillows, fairy lights, popcorn, a family film.",
+   "categories": [
+    "home",
+    "family",
+    "cinema"
+   ],
+   "moods": [
+    "cozy"
+   ],
+   "audience": [
+    "kids"
+   ],
+   "indoor": true,
+   "price": 0,
+   "duration": 150,
+   "icon": "🏕️",
+   "he": {
+    "title": "ערב סרט במבצר שמיכות",
+    "description": "כריות, נורות לד, פופקורן וסרט משפחתי."
+   },
+   "slot": [
+    16,
+    21
+   ]
+  },
+  {
+   "title": "Go to a matinee",
+   "description": "Midday screenings are quieter and cheaper.",
+   "categories": [
+    "cinema"
+   ],
+   "moods": [
+    "chill",
+    "cozy"
+   ],
+   "audience": [],
+   "indoor": true,
+   "price": 2,
+   "duration": 150,
+   "icon": "🎬",
+   "he": {
+    "title": "הקרנת צהריים",
+    "description": "ההקרנות של הצהריים שקטות וזולות יותר."
+   },
+   "slot": [
+    11,
+    17
+   ]
+  },
+  {
+   "title": "Gallery hop",
+   "description": "See three small galleries in one neighborhood, then coffee.",
+   "categories": [
+    "art",
+    "culture"
+   ],
+   "moods": [
+    "curious",
+    "chill",
+    "romantic"
+   ],
+   "audience": [
+    "solo",
+    "partner",
+    "friends"
+   ],
+   "indoor": true,
+   "price": 0,
+   "duration": 120,
+   "icon": "🖼️",
+   "he": {
+    "title": "סיבוב גלריות",
+    "description": "שלוש גלריות קטנות בשכונה אחת, ואחר כך קפה."
+   },
+   "slot": [
+    10,
+    19
+   ]
+  },
+  {
+   "title": "Sketch outdoors",
+   "description": "Bring a notebook to a park or café and draw what you see.",
+   "categories": [
+    "art",
+    "nature"
+   ],
+   "moods": [
+    "chill",
+    "curious"
+   ],
+   "audience": [
+    "solo",
+    "kids"
+   ],
+   "indoor": false,
+   "price": 0,
+   "duration": 60,
+   "icon": "✏️",
+   "he": {
+    "title": "מציירים בחוץ",
+    "description": "לוקחים מחברת לפארק או לבית קפה ומציירים את מה שרואים."
+   },
+   "slot": [
+    8,
+    18
+   ]
+  },
+  {
+   "title": "Museum family day",
+   "description": "Most museums have a kids' wing; pick one and take it slow.",
+   "categories": [
+    "culture",
+    "family"
+   ],
+   "moods": [
+    "curious"
+   ],
+   "audience": [
+    "kids"
+   ],
+   "indoor": true,
+   "price": 2,
+   "duration": 150,
+   "icon": "🏛️",
+   "he": {
+    "title": "יום משפחה במוזיאון",
+    "description": "ברוב המוזיאונים יש אגף לילדים – בוחרים אחד ולוקחים את הזמן."
+   },
+   "slot": [
+    9,
+    17
+   ]
+  },
+  {
+   "title": "Visit a library and pick 3 random books",
+   "description": "Read the first page of each and take one home.",
+   "categories": [
+    "culture"
+   ],
+   "moods": [
+    "chill",
+    "curious",
+    "cozy"
+   ],
+   "audience": [
+    "solo",
+    "kids"
+   ],
+   "indoor": true,
+   "price": 0,
+   "duration": 60,
+   "icon": "📚",
+   "he": {
+    "title": "ספרייה ושלושה ספרים אקראיים",
+    "description": "קוראים את העמוד הראשון של כל אחד ולוקחים אחד הביתה."
+   },
+   "slot": [
+    9,
+    19
+   ]
+  },
+  {
+   "title": "Short nature hike",
+   "description": "Find a marked trail within an hour; go early, carry water.",
+   "categories": [
+    "nature",
+    "sport"
+   ],
+   "moods": [
+    "active",
+    "adventurous"
+   ],
+   "audience": [],
+   "indoor": false,
+   "price": 0,
+   "duration": 180,
+   "icon": "🥾",
+   "he": {
+    "title": "טיול טבע קצר",
+    "description": "מוצאים שביל מסומן במרחק שעה; יוצאים מוקדם ולוקחים מים."
+   },
+   "slot": [
+    6,
+    15
+   ]
+  },
+  {
+   "title": "Stargazing drive",
+   "description": "Head south or into the hills away from city lights.",
+   "categories": [
+    "nature"
+   ],
+   "moods": [
+    "romantic",
+    "adventurous"
+   ],
+   "audience": [
+    "partner",
+    "friends"
+   ],
+   "indoor": false,
+   "price": 0,
+   "duration": 180,
+   "icon": "🌌",
+   "he": {
+    "title": "נסיעה לתצפית כוכבים",
+    "description": "נוסעים דרומה או להרים, הרחק מאורות העיר."
+   },
+   "slot": [
+    19,
+    26
+   ]
+  },
+  {
+   "title": "Spa or hamam afternoon",
+   "description": "Book a massage or a steam room and switch your phone off.",
+   "categories": [
+    "wellness"
+   ],
+   "moods": [
+    "chill",
+    "romantic"
+   ],
+   "audience": [
+    "partner",
+    "solo"
+   ],
+   "indoor": true,
+   "price": 3,
+   "duration": 150,
+   "icon": "🧖",
+   "he": {
+    "title": "אחר צהריים בספא או בחמאם",
+    "description": "מזמינים עיסוי או חדר אדים ומכבים את הטלפון."
+   },
+   "slot": [
+    11,
+    19
+   ]
+  },
+  {
+   "title": "Home yoga & tea",
+   "description": "A 30-minute online class followed by a slow pot of tea.",
+   "categories": [
+    "home",
+    "wellness"
+   ],
+   "moods": [
+    "chill"
+   ],
+   "audience": [
+    "solo",
+    "partner"
+   ],
+   "indoor": true,
+   "price": 0,
+   "duration": 60,
+   "icon": "🧘",
+   "he": {
+    "title": "יוגה ותה בבית",
+    "description": "שיעור אונליין של חצי שעה ואחריו קנקן תה בנחת."
+   },
+   "slot": [
+    6,
+    23
+   ]
+  },
+  {
+   "title": "Live music at a bar",
+   "description": "Check tonight's line-up and get there before 21:30.",
+   "categories": [
+    "music",
+    "nightlife"
+   ],
+   "moods": [
+    "social",
+    "festive"
+   ],
+   "audience": [
+    "friends",
+    "partner"
+   ],
+   "indoor": true,
+   "price": 2,
+   "duration": 150,
+   "icon": "🎷",
+   "he": {
+    "title": "הופעה חיה בבר",
+    "description": "בודקים מי מופיע הערב ומגיעים לפני 21:30."
+   },
+   "slot": [
+    20,
+    26
+   ]
+  },
+  {
+   "title": "Escape room challenge",
+   "description": "Book a room for 2–6; 60 minutes to get out.",
+   "categories": [
+    "events"
+   ],
+   "moods": [
+    "social",
+    "adventurous"
+   ],
+   "audience": [
+    "friends",
+    "partner"
+   ],
+   "indoor": true,
+   "price": 2,
+   "duration": 90,
+   "icon": "🔐",
+   "he": {
+    "title": "חדר בריחה",
+    "description": "מזמינים חדר ל-2–6 משתתפים; 60 דקות לצאת."
+   },
+   "slot": [
+    10,
+    23
+   ]
+  },
+  {
+   "title": "Plant herbs for Tu BiShvat",
+   "description": "Start a balcony herb garden or join a planting event.",
+   "categories": [
+    "nature",
+    "home",
+    "family"
+   ],
+   "moods": [
+    "chill",
+    "curious"
+   ],
+   "audience": [
+    "kids"
+   ],
+   "indoor": false,
+   "price": 1,
+   "duration": 60,
+   "icon": "🌱",
+   "holidays": [
+    "Tu BiShvat"
+   ],
+   "he": {
+    "title": "שותלים עשבי תיבול לט״ו בשבט",
+    "description": "מתחילים גינת תבלינים במרפסת או מצטרפים לנטיעות."
+   },
+   "slot": [
+    8,
+    17
+   ]
+  },
+  {
+   "title": "Dress up and bake hamentaschen",
+   "description": "Costume fitting plus a tray of cookies for mishloach manot.",
+   "categories": [
+    "home",
+    "family",
+    "food"
+   ],
+   "moods": [
+    "festive"
+   ],
+   "audience": [
+    "kids",
+    "friends"
+   ],
+   "indoor": true,
+   "price": 1,
+   "duration": 120,
+   "icon": "🎭",
+   "holidays": [
+    "Purim"
+   ],
+   "he": {
+    "title": "מתחפשים ואופים אוזני המן",
+    "description": "מדידת תחפושות ומגש עוגיות למשלוחי מנות."
+   },
+   "slot": [
+    9,
+    20
+   ]
+  },
+  {
+   "title": "Lag BaOmer bonfire evening",
+   "description": "Find a sanctioned bonfire spot, bring potatoes in foil.",
+   "categories": [
+    "nature",
+    "family"
+   ],
+   "moods": [
+    "festive",
+    "social"
+   ],
+   "audience": [],
+   "indoor": false,
+   "price": 0,
+   "duration": 180,
+   "icon": "🔥",
+   "holidays": [
+    "Lag BaOmer"
+   ],
+   "he": {
+    "title": "ערב מדורה בל״ג בעומר",
+    "description": "מוצאים מקום מותר למדורה ומביאים תפוחי אדמה בנייר כסף."
+   },
+   "slot": [
+    18,
+    24
+   ]
+  },
+  {
+   "title": "Build a sukkah",
+   "description": "Decorate with kids' drawings and hang fruit.",
+   "categories": [
+    "home",
+    "family",
+    "art"
+   ],
+   "moods": [
+    "festive"
+   ],
+   "audience": [
+    "kids",
+    "friends"
+   ],
+   "indoor": false,
+   "price": 1,
+   "duration": 180,
+   "icon": "🌿",
+   "holidays": [
+    "Sukkot"
+   ],
+   "he": {
+    "title": "בונים סוכה",
+    "description": "מקשטים בציורי הילדים ותולים פירות."
+   },
+   "slot": [
+    8,
+    18
+   ]
+  },
+  {
+   "title": "Dairy feast for Shavuot",
+   "description": "Cheesecake, blintzes, and a picnic if the weather holds.",
+   "categories": [
+    "food",
+    "home"
+   ],
+   "moods": [
+    "festive",
+    "cozy"
+   ],
+   "audience": [],
+   "indoor": true,
+   "price": 1,
+   "duration": 120,
+   "icon": "🧀",
+   "holidays": [
+    "Shavuot"
+   ],
+   "he": {
+    "title": "סעודה חלבית לשבועות",
+    "description": "עוגת גבינה, בלינצ׳ס, ופיקניק אם מזג האוויר מאפשר."
+   },
+   "slot": [
+    11,
+    21
+   ]
+  },
+  {
+   "title": "Ice cream walk",
+   "description": "Walk to the best-reviewed ice cream place nearby.",
+   "categories": [
+    "food",
+    "family"
+   ],
+   "moods": [
+    "chill"
+   ],
+   "audience": [],
+   "indoor": false,
+   "price": 1,
+   "duration": 45,
+   "icon": "🍦",
+   "weather": "hot",
+   "he": {
+    "title": "הליכה לגלידה",
+    "description": "הולכים לגלידרייה הכי מומלצת בסביבה."
+   },
+   "slot": [
+    12,
+    23
+   ]
+  },
+  {
+   "title": "Water fight in the yard",
+   "description": "Buckets, sponges, water guns. Mandatory towels.",
+   "categories": [
+    "home",
+    "family"
+   ],
+   "moods": [
+    "active",
+    "festive"
+   ],
+   "audience": [
+    "kids"
+   ],
+   "indoor": false,
+   "price": 0,
+   "duration": 60,
+   "icon": "💦",
+   "weather": "hot",
+   "he": {
+    "title": "מלחמת מים בחצר",
+    "description": "דליים, ספוגים, רובי מים. מגבות – חובה."
+   },
+   "slot": [
+    10,
+    18
+   ]
+  },
+  {
+   "title": "Write postcards",
+   "description": "Write to three people who would never expect one.",
+   "categories": [
+    "home"
+   ],
+   "moods": [
+    "cozy",
+    "romantic"
+   ],
+   "audience": [
+    "solo",
+    "partner"
+   ],
+   "indoor": true,
+   "price": 0,
+   "duration": 45,
+   "icon": "💌",
+   "he": {
+    "title": "כותבים גלויות",
+    "description": "כותבים לשלושה אנשים שהכי פחות מצפים לזה."
+   },
+   "slot": [
+    8,
+    23
+   ]
+  },
+  {
+   "title": "Volunteer for a morning",
+   "description": "Food bank, animal shelter, beach cleanup: one call away.",
+   "categories": [
+    "events"
+   ],
+   "moods": [
+    "social"
+   ],
+   "audience": [
+    "solo",
+    "friends",
+    "kids"
+   ],
+   "indoor": null,
+   "price": 0,
+   "duration": 180,
+   "icon": "🤝",
+   "he": {
+    "title": "בוקר של התנדבות",
+    "description": "בנק מזון, מקלט לבעלי חיים, ניקוי חופים – שיחה אחת וזה קורה."
+   },
+   "slot": [
+    8,
+    13
+   ]
+  }
+ ]
+}

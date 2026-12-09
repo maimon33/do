@@ -1,0 +1,758 @@
+{
+"version": 0.6,
+"generator": "fixture",
+"elements": [
+{
+"type": "way",
+"id": 1000,
+"tags": {
+"tourism": "museum",
+"website": "https://www.tamuseum.org.il",
+"addr:street": "Shaul HaMelech Blvd",
+"addr:housenumber": "27",
+"addr:city": "Tel Aviv-Yafo",
+"opening_hours": "Mo,We,Sa 10:00-18:00; Tu,Th 10:00-21:00; Fr 10:00-14:00",
+"name": "מוזיאון תל אביב לאמנות",
+"name:en": "Tel Aviv Museum of Art"
+},
+"center": {
+"lat": 32.0776,
+"lon": 34.7865
+}
+},
+{
+"type": "node",
+"id": 1001,
+"tags": {
+"tourism": "museum",
+"website": "https://www.eretzmuseum.org.il",
+"addr:city": "Tel Aviv-Yafo",
+"name": "מוזיאון ארץ ישראל",
+"name:en": "Eretz Israel Museum"
+},
+"lat": 32.1033,
+"lon": 34.7967
+},
+{
+"type": "node",
+"id": 1002,
+"tags": {
+"tourism": "museum",
+"addr:city": "Tel Aviv-Yafo",
+"name": "אנו - מוזיאון העם היהודי",
+"name:en": "ANU – Museum of the Jewish People"
+},
+"lat": 32.1137,
+"lon": 34.804
+},
+{
+"type": "way",
+"id": 1003,
+"tags": {
+"tourism": "museum",
+"addr:city": "Holon",
+"name": "מוזיאון העיצוב חולון",
+"name:en": "Design Museum Holon"
+},
+"center": {
+"lat": 32.0123,
+"lon": 34.7796
+}
+},
+{
+"type": "node",
+"id": 1004,
+"tags": {
+"tourism": "museum",
+"addr:city": "Tel Aviv-Yafo",
+"kids_area": "yes",
+"name": "מוזיאון נחום גוטמן",
+"name:en": "Nahum Gutman Museum of Art"
+},
+"lat": 32.0614,
+"lon": 34.7653
+},
+{
+"type": "node",
+"id": 1005,
+"tags": {
+"tourism": "museum",
+"addr:city": "Jerusalem",
+"wheelchair": "yes",
+"name": "מוזיאון ישראל",
+"name:en": "The Israel Museum"
+},
+"lat": 31.7724,
+"lon": 35.2042
+},
+{
+"type": "way",
+"id": 1006,
+"tags": {
+"tourism": "museum",
+"addr:city": "Jerusalem",
+"kids_area": "yes",
+"name": "מוזיאון המדע בלומפילד",
+"name:en": "Bloomfield Science Museum"
+},
+"center": {
+"lat": 31.7768,
+"lon": 35.1989
+}
+},
+{
+"type": "node",
+"id": 1007,
+"tags": {
+"tourism": "museum",
+"addr:city": "Haifa",
+"name": "מדעטק",
+"name:en": "Madatech – National Museum of Science"
+},
+"lat": 32.8118,
+"lon": 34.998
+},
+{
+"type": "node",
+"id": 1008,
+"tags": {
+"amenity": "theatre",
+"addr:city": "Tel Aviv-Yafo",
+"name": "תיאטרון הבימה",
+"name:en": "Habima Theatre"
+},
+"lat": 32.0726,
+"lon": 34.7794
+},
+{
+"type": "way",
+"id": 1009,
+"tags": {
+"amenity": "theatre",
+"addr:city": "Tel Aviv-Yafo",
+"name": "תיאטרון הקאמרי",
+"name:en": "Cameri Theatre"
+},
+"center": {
+"lat": 32.0786,
+"lon": 34.7871
+}
+},
+{
+"type": "node",
+"id": 1010,
+"tags": {
+"amenity": "arts_centre",
+"addr:city": "Tel Aviv-Yafo",
+"name": "מרכז סוזן דלל",
+"name:en": "Suzanne Dellal Centre"
+},
+"lat": 32.0618,
+"lon": 34.7654
+},
+{
+"type": "node",
+"id": 1011,
+"tags": {
+"amenity": "cinema",
+"addr:city": "Tel Aviv-Yafo",
+"name": "סינמטק תל אביב",
+"name:en": "Tel Aviv Cinematheque"
+},
+"lat": 32.0767,
+"lon": 34.7841
+},
+{
+"type": "way",
+"id": 1012,
+"tags": {
+"amenity": "cinema",
+"addr:city": "Ramat HaSharon",
+"name": "סינמה סיטי גלילות",
+"name:en": "Cinema City Glilot"
+},
+"center": {
+"lat": 32.1453,
+"lon": 34.8094
+}
+},
+{
+"type": "node",
+"id": 1013,
+"tags": {
+"amenity": "cinema",
+"addr:city": "Rishon LeZion",
+"name": "יס פלאנט ראשון לציון",
+"name:en": "Yes Planet Rishon LeZion"
+},
+"lat": 31.985,
+"lon": 34.7721
+},
+{
+"type": "node",
+"id": 1014,
+"tags": {
+"amenity": "cinema",
+"addr:city": "Jerusalem",
+"name": "סינמה סיטי ירושלים",
+"name:en": "Cinema City Jerusalem"
+},
+"lat": 31.7845,
+"lon": 35.2049
+},
+{
+"type": "way",
+"id": 1015,
+"tags": {
+"amenity": "library",
+"addr:city": "Tel Aviv-Yafo",
+"name": "בית אריאלה",
+"name:en": "Beit Ariela Library"
+},
+"center": {
+"lat": 32.0779,
+"lon": 34.787
+}
+},
+{
+"type": "node",
+"id": 1016,
+"tags": {
+"natural": "beach",
+"name": "חוף גורדון",
+"name:en": "Gordon Beach"
+},
+"lat": 32.0839,
+"lon": 34.768
+},
+{
+"type": "node",
+"id": 1017,
+"tags": {
+"natural": "beach",
+"name": "חוף פרישמן",
+"name:en": "Frishman Beach"
+},
+"lat": 32.0815,
+"lon": 34.7671
+},
+{
+"type": "way",
+"id": 1018,
+"tags": {
+"natural": "beach",
+"name": "חוף הילטון",
+"name:en": "Hilton Beach"
+},
+"center": {
+"lat": 32.0905,
+"lon": 34.77
+}
+},
+{
+"type": "node",
+"id": 1019,
+"tags": {
+"natural": "beach",
+"name": "חוף בת גלים",
+"name:en": "Bat Galim Beach"
+},
+"lat": 32.8317,
+"lon": 34.9806
+},
+{
+"type": "node",
+"id": 1020,
+"tags": {
+"leisure": "park",
+"wikipedia": "en:Yarkon Park",
+"name": "פארק הירקון",
+"name:en": "Yarkon Park"
+},
+"lat": 32.0985,
+"lon": 34.81
+},
+{
+"type": "way",
+"id": 1021,
+"tags": {
+"leisure": "park",
+"name": "פארק צ'רלס קלור",
+"name:en": "Charles Clore Park"
+},
+"center": {
+"lat": 32.059,
+"lon": 34.759
+}
+},
+{
+"type": "node",
+"id": 1022,
+"tags": {
+"leisure": "park",
+"name": "גן אברשה",
+"name:en": "Abrasha Park"
+},
+"lat": 32.0545,
+"lon": 34.7545
+},
+{
+"type": "node",
+"id": 1023,
+"tags": {
+"leisure": "park",
+"name": "גן מאיר",
+"name:en": "Gan Meir"
+},
+"lat": 32.0743,
+"lon": 34.7735
+},
+{
+"type": "way",
+"id": 1024,
+"tags": {
+"leisure": "playground",
+"name": "גן שעשועים גן מאיר",
+"name:en": "Gan Meir Playground"
+},
+"center": {
+"lat": 32.0746,
+"lon": 34.7739
+}
+},
+{
+"type": "node",
+"id": 1025,
+"tags": {
+"tourism": "zoo",
+"fee": "yes",
+"name": "ספארי רמת גן",
+"name:en": "Ramat Gan Safari"
+},
+"lat": 32.0459,
+"lon": 34.8231
+},
+{
+"type": "node",
+"id": 1026,
+"tags": {
+"tourism": "zoo",
+"name": "גן החיות התנכי",
+"name:en": "Jerusalem Biblical Zoo"
+},
+"lat": 31.7487,
+"lon": 35.1786
+},
+{
+"type": "way",
+"id": 1027,
+"tags": {
+"tourism": "aquarium",
+"name": "אקווריום ישראל",
+"name:en": "Israel Aquarium"
+},
+"center": {
+"lat": 31.7487,
+"lon": 35.1877
+}
+},
+{
+"type": "node",
+"id": 1028,
+"tags": {
+"tourism": "theme_park",
+"name": "סופרלנד",
+"name:en": "Superland"
+},
+"lat": 31.9725,
+"lon": 34.7546
+},
+{
+"type": "node",
+"id": 1029,
+"tags": {
+"leisure": "water_park",
+"name": "מימדיון",
+"name:en": "Meymadion"
+},
+"lat": 32.1036,
+"lon": 34.8105
+},
+{
+"type": "way",
+"id": 1030,
+"tags": {
+"tourism": "viewpoint",
+"name": "טיילת לואי",
+"name:en": "Louis Promenade"
+},
+"center": {
+"lat": 32.813,
+"lon": 34.985
+}
+},
+{
+"type": "node",
+"id": 1031,
+"tags": {
+"tourism": "viewpoint",
+"name": "תצפית הר הזיתים",
+"name:en": "Mount of Olives Lookout"
+},
+"lat": 31.778,
+"lon": 35.241
+},
+{
+"type": "node",
+"id": 1032,
+"tags": {
+"tourism": "viewpoint",
+"name": "תצפית גבעת יפו",
+"name:en": "Jaffa Hill Lookout"
+},
+"lat": 32.054,
+"lon": 34.752
+},
+{
+"type": "way",
+"id": 1033,
+"tags": {
+"leisure": "nature_reserve",
+"fee": "yes",
+"name": "שמורת עין גדי",
+"name:en": "Ein Gedi Nature Reserve"
+},
+"center": {
+"lat": 31.466,
+"lon": 35.387
+}
+},
+{
+"type": "node",
+"id": 1034,
+"tags": {
+"leisure": "nature_reserve",
+"name": "מקורות הירקון",
+"name:en": "Yarkon Sources (Tel Afek)"
+},
+"lat": 32.105,
+"lon": 34.93
+},
+{
+"type": "node",
+"id": 1035,
+"tags": {
+"leisure": "nature_reserve",
+"name": "שמורת הבניאס",
+"name:en": "Banias Nature Reserve"
+},
+"lat": 33.249,
+"lon": 35.694
+},
+{
+"type": "way",
+"id": 1036,
+"tags": {
+"amenity": "marketplace",
+"opening_hours": "Su-Th 08:00-18:00; Fr 08:00-15:00",
+"name": "שוק הכרמל",
+"name:en": "Carmel Market"
+},
+"center": {
+"lat": 32.0686,
+"lon": 34.7686
+}
+},
+{
+"type": "node",
+"id": 1037,
+"tags": {
+"amenity": "marketplace",
+"name": "שוק הפשפשים",
+"name:en": "Jaffa Flea Market"
+},
+"lat": 32.0533,
+"lon": 34.7563
+},
+{
+"type": "node",
+"id": 1038,
+"tags": {
+"amenity": "marketplace",
+"name": "שוק מחנה יהודה",
+"name:en": "Mahane Yehuda Market"
+},
+"lat": 31.7852,
+"lon": 35.212
+},
+{
+"type": "way",
+"id": 1039,
+"tags": {
+"amenity": "restaurant",
+"cuisine": "israeli;breakfast",
+"addr:city": "Tel Aviv-Yafo",
+"name": "דוקטור שקשוקה",
+"name:en": "Dr Shakshuka"
+},
+"center": {
+"lat": 32.0538,
+"lon": 34.7558
+}
+},
+{
+"type": "node",
+"id": 1040,
+"tags": {
+"amenity": "restaurant",
+"cuisine": "hummus",
+"addr:city": "Tel Aviv-Yafo",
+"name": "אבו חסן",
+"name:en": "Abu Hassan"
+},
+"lat": 32.0517,
+"lon": 34.7536
+},
+{
+"type": "node",
+"id": 1041,
+"tags": {
+"amenity": "restaurant",
+"cuisine": "israeli",
+"addr:city": "Tel Aviv-Yafo",
+"name": "פורט סעיד",
+"name:en": "Port Said"
+},
+"lat": 32.0628,
+"lon": 34.774
+},
+{
+"type": "way",
+"id": 1042,
+"tags": {
+"amenity": "restaurant",
+"cuisine": "breakfast",
+"opening_hours": "24/7",
+"addr:city": "Tel Aviv-Yafo",
+"name": "בנדיקט",
+"name:en": "Benedict"
+},
+"center": {
+"lat": 32.0833,
+"lon": 34.7724
+}
+},
+{
+"type": "node",
+"id": 1043,
+"tags": {
+"amenity": "restaurant",
+"cuisine": "israeli",
+"addr:city": "Jerusalem",
+"name": "מחניודה",
+"name:en": "Machneyuda"
+},
+"lat": 31.7849,
+"lon": 35.2117
+},
+{
+"type": "node",
+"id": 1044,
+"tags": {
+"amenity": "cafe",
+"addr:city": "Tel Aviv-Yafo",
+"name": "קפה סוהו",
+"name:en": "Café Xoho"
+},
+"lat": 32.079,
+"lon": 34.772
+},
+{
+"type": "way",
+"id": 1045,
+"tags": {
+"amenity": "ice_cream",
+"addr:city": "Tel Aviv-Yafo",
+"name": "אניטה",
+"name:en": "Anita"
+},
+"center": {
+"lat": 32.061,
+"lon": 34.7655
+}
+},
+{
+"type": "node",
+"id": 1046,
+"tags": {
+"amenity": "fast_food",
+"cuisine": "sabich",
+"kosher": "yes",
+"name": "סביח פרישמן",
+"name:en": "Sabich Frishman"
+},
+"lat": 32.081,
+"lon": 34.774
+},
+{
+"type": "node",
+"id": 1047,
+"tags": {
+"amenity": "bar",
+"name": "אימפריאל",
+"name:en": "Imperial Craft Cocktail Bar"
+},
+"lat": 32.0779,
+"lon": 34.7686
+},
+{
+"type": "way",
+"id": 1048,
+"tags": {
+"amenity": "pub",
+"name": "בירה בזאר",
+"name:en": "Beer Bazaar"
+},
+"center": {
+"lat": 32.0682,
+"lon": 34.769
+}
+},
+{
+"type": "node",
+"id": 1049,
+"tags": {
+"amenity": "bench"
+},
+"lat": 32.07,
+"lon": 34.77
+},
+{
+"type": "node",
+"id": 1050,
+"tags": {
+"railway": "station",
+"operator": "Israel Railways",
+"train": "yes",
+"name": "תל אביב סבידור מרכז",
+"name:en": "Tel Aviv Savidor Center"
+},
+"lat": 32.0838,
+"lon": 34.798
+},
+{
+"type": "way",
+"id": 1051,
+"tags": {
+"railway": "station",
+"operator": "Israel Railways",
+"name": "תל אביב השלום",
+"name:en": "Tel Aviv HaShalom"
+},
+"center": {
+"lat": 32.0735,
+"lon": 34.7932
+}
+},
+{
+"type": "node",
+"id": 1052,
+"tags": {
+"railway": "station",
+"operator": "Israel Railways",
+"name": "תל אביב ההגנה",
+"name:en": "Tel Aviv HaHagana"
+},
+"lat": 32.0545,
+"lon": 34.7853
+},
+{
+"type": "node",
+"id": 1053,
+"tags": {
+"railway": "station",
+"operator": "Israel Railways",
+"name": "תל אביב אוניברסיטה",
+"name:en": "Tel Aviv University"
+},
+"lat": 32.1033,
+"lon": 34.8048
+},
+{
+"type": "way",
+"id": 1054,
+"tags": {
+"railway": "station",
+"operator": "Israel Railways",
+"name": "ירושלים יצחק נבון",
+"name:en": "Jerusalem Yitzhak Navon"
+},
+"center": {
+"lat": 31.7882,
+"lon": 35.2027
+}
+},
+{
+"type": "node",
+"id": 1055,
+"tags": {
+"railway": "station",
+"operator": "Israel Railways",
+"name": "חיפה מרכז השמונה",
+"name:en": "Haifa Center HaShmona"
+},
+"lat": 32.8222,
+"lon": 35.0
+},
+{
+"type": "node",
+"id": 1056,
+"tags": {
+"railway": "station",
+"operator": "Israel Railways",
+"name": "חיפה חוף הכרמל",
+"name:en": "Haifa Hof HaCarmel"
+},
+"lat": 32.793,
+"lon": 34.957
+},
+{
+"type": "way",
+"id": 1057,
+"tags": {
+"railway": "station",
+"operator": "Israel Railways",
+"name": "ראשון לציון משה דיין",
+"name:en": "Rishon LeZion Moshe Dayan"
+},
+"center": {
+"lat": 31.9877,
+"lon": 34.7577
+}
+},
+{
+"type": "node",
+"id": 1058,
+"tags": {
+"railway": "station",
+"operator": "Israel Railways",
+"name": "הרצליה",
+"name:en": "Herzliya"
+},
+"lat": 32.1636,
+"lon": 34.8174
+},
+{
+"type": "node",
+"id": 1059,
+"tags": {
+"railway": "station",
+"station": "light_rail",
+"name": "קרליבך",
+"name:en": "Carlebach"
+},
+"lat": 32.07,
+"lon": 34.786
+}
+]
+}

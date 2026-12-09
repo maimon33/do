@@ -1,0 +1,9 @@
+node_modules
+dist
+out
+.git
+.env
+.DS_Store
+terraform/.terraform
+*.tfstate
+*.tfstate.*

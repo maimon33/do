@@ -1,0 +1,119 @@
+name: Fetch sources
+
+# Pulls every enabled source in sources/sources.json, normalizes, scores health and publishes
+# data/ (public) + admin/data/ (behind Cloudflare Access) to the bucket.
+# Runs every 3 hours, when sources change (the admin commits sources/sources.json), or on demand.
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  push:
+    branches: [main]
+    paths:
+      - "sources/**"
+      - "data/curated/**"
+      - "fetcher/**"
+      - ".github/workflows/fetch.yml"
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Comma-separated source ids (empty = all due sources)"
+        required: false
+        default: ""
+      force:
+        description: "Fetch even sources that are not due"
+        required: false
+        default: "false"
+
+concurrency:
+  group: fetch-sources
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: eu-central-1
+  BUCKET: do.maimons.dev
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::236565801201:role/maimons-infra-github-ssm
+          aws-region: ${{ env.AWS_REGION }}
+          audience: sts.amazonaws.com
+
+      - name: Download previous state
+        run: |
+          mkdir -p out/data out/admin/data
+          aws s3 sync "s3://$BUCKET/data/" out/data/ --only-show-errors || true
+          aws s3 sync "s3://$BUCKET/admin/data/" out/admin/data/ --only-show-errors || true
+
+      - name: Fetch
+        env:
+          # AI engine (fetcher/ai/engine.mjs): ANTHROPIC_API_KEY alone = Haiku (free tier) + Sonnet (premium tier).
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          AI_FREE_PROVIDER: ${{ vars.AI_FREE_PROVIDER }}
+          AI_FREE_MODEL: ${{ vars.AI_FREE_MODEL }}
+          AI_FREE_BASE_URL: ${{ vars.AI_FREE_BASE_URL }}
+          AI_FREE_API_KEY: ${{ secrets.AI_FREE_API_KEY }}
+          AI_PREMIUM_PROVIDER: ${{ vars.AI_PREMIUM_PROVIDER }}
+          AI_PREMIUM_MODEL: ${{ vars.AI_PREMIUM_MODEL }}
+          AI_PREMIUM_BASE_URL: ${{ vars.AI_PREMIUM_BASE_URL }}
+          AI_PREMIUM_API_KEY: ${{ secrets.AI_PREMIUM_API_KEY }}
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          TMDB_TOKEN: ${{ secrets.TMDB_TOKEN }}
+          TICKETMASTER_API_KEY: ${{ secrets.TICKETMASTER_API_KEY }}
+          ONLY: ${{ github.event.inputs.only }}
+          FORCE: ${{ github.event.inputs.force }}
+        run: |
+          args=(--trigger "${{ github.event_name }}")
+          [ -n "$ONLY" ] && args+=(--only "$ONLY")
+          [ "$FORCE" = "true" ] && args+=(--force)
+          # a push that changed sources refetches everything it touched
+          [ "${{ github.event_name }}" = "push" ] && args+=(--force)
+          node fetcher/run.mjs "${args[@]}"
+
+      - name: Publish
+        if: always()
+        run: |
+          [ -f out/data/manifest.json ] || { echo "no manifest produced"; exit 1; }
+          aws s3 sync out/data/ "s3://$BUCKET/data/" --delete --cache-control "public, max-age=300" --only-show-errors
+          aws s3 cp out/data/manifest.json "s3://$BUCKET/data/manifest.json" --cache-control "public, max-age=60"
+          aws s3 sync out/admin/data/ "s3://$BUCKET/admin/data/" --delete --cache-control "no-store" --only-show-errors
+
+      - name: Purge Cloudflare cache
+        if: always()
+        run: |
+          curl -sf -X POST "https://api.cloudflare.com/client/v4/zones/${{ secrets.CLOUDFLARE_ZONE_ID }}/purge_cache" \
+            -H "Authorization: Bearer ${{ secrets.CLOUDFLARE_API_TOKEN }}" -H "Content-Type: application/json" \
+            --data '{"prefixes":["do.maimons.dev/data/","do.maimons.dev/admin/data/"]}' \
+          || curl -sf -X POST "https://api.cloudflare.com/client/v4/zones/${{ secrets.CLOUDFLARE_ZONE_ID }}/purge_cache" \
+            -H "Authorization: Bearer ${{ secrets.CLOUDFLARE_API_TOKEN }}" -H "Content-Type: application/json" \
+            --data '{"purge_everything":true}'
+
+      - name: Summary
+        if: always()
+        run: |
+          node -e '
+            const h = require("./out/admin/data/health.json");
+            const ai = h.run.ai || {};
+            const t = ai.translate || {};
+            console.log(`AI: ${ai.free?.model || "off"} · ${ai.usage?.calls || 0} calls · ~$${(ai.usage?.cost || 0).toFixed(4)} · translated ${t.translated || 0}, waiting ${t.pending || 0}\n`);
+            const rows = Object.entries(h.sources).map(([id, s]) => `| ${s.status === "error" ? "❌" : s.status === "ok" ? "✅" : "⏭️"} | ${id} | ${s.count ?? 0} | ${s.autoScore ?? "—"} | ${(s.error || "").replace(/\|/g, "/").slice(0, 120)} |`);
+            console.log(["| | source | items | score | error |", "|---|---|---|---|---|", ...rows].join("\n"));
+          ' >> "$GITHUB_STEP_SUMMARY"

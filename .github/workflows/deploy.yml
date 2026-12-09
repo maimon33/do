@@ -1,0 +1,69 @@
+name: Deploy app
+
+# push to main: test → build → sync dist/ to the S3 bucket (data/ and admin/data/ belong to fetch.yml) → purge Cloudflare.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - "shared/**"
+      - "scripts/**"
+      - "fetcher/adapters/**"
+      - "package*.json"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-app
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: eu-central-1
+  BUCKET: do.maimons.dev
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Test & build
+        env:
+          APP_VERSION: ${{ github.sha }}
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::236565801201:role/maimons-infra-github-ssm
+          aws-region: ${{ env.AWS_REGION }}
+          audience: sts.amazonaws.com
+
+      - name: Sync to S3
+        run: |
+          # hashed bundles: cache forever
+          aws s3 sync dist/ "s3://$BUCKET/" --exclude "*" --include "assets/*" --include "admin/assets/*" \
+            --cache-control "public, max-age=31536000, immutable"
+          # everything else: always revalidate (index.html, sw.js, config.js, manifest, icons, admin shell)
+          aws s3 sync dist/ "s3://$BUCKET/" --exclude "assets/*" --exclude "admin/assets/*" \
+            --cache-control "no-cache"
+          # remove files that are no longer built, but never the fetcher's data
+          aws s3 sync dist/ "s3://$BUCKET/" --delete --exclude "data/*" --exclude "admin/data/*" --size-only
+
+      - name: Purge Cloudflare cache
+        run: |
+          curl -sf -X POST "https://api.cloudflare.com/client/v4/zones/${{ secrets.CLOUDFLARE_ZONE_ID }}/purge_cache" \
+            -H "Authorization: Bearer ${{ secrets.CLOUDFLARE_API_TOKEN }}" -H "Content-Type: application/json" \
+            --data '{"files":["https://do.maimons.dev/","https://do.maimons.dev/index.html","https://do.maimons.dev/sw.js","https://do.maimons.dev/config.js","https://do.maimons.dev/manifest.webmanifest","https://do.maimons.dev/admin/","https://do.maimons.dev/admin/index.html","https://do.maimons.dev/admin/config.js","https://do.maimons.dev/admin/adapters.json"]}'

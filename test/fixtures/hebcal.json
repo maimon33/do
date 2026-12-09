@@ -1,0 +1,16 @@
+{
+  "title": "Hebcal Tel Aviv (fixture)",
+  "location": { "title": "Tel Aviv, Israel", "city": "Tel Aviv", "tzid": "Asia/Jerusalem", "geo": "geoname", "geonameid": 293397 },
+  "items": [
+    { "title": "Chanukah: 5 Candles", "date": "{{date:-1}}", "hebrew": "חנוכה: ה׳ נרות", "category": "holiday", "subcat": "major", "memo": "The Jewish festival of rededication, also known as the Festival of Lights" },
+    { "title": "Chanukah: 6 Candles", "date": "{{date:+0}}", "hebrew": "חנוכה: ו׳ נרות", "category": "holiday", "subcat": "major", "memo": "The Jewish festival of rededication, also known as the Festival of Lights" },
+    { "title": "Chanukah: 7 Candles", "date": "{{date:+1}}", "hebrew": "חנוכה: ז׳ נרות", "category": "holiday", "subcat": "major" },
+    { "title": "Chanukah: 8 Candles", "date": "{{date:+2}}", "hebrew": "חנוכה: ח׳ נרות", "category": "holiday", "subcat": "major" },
+    { "title": "Chanukah: 8th Day", "date": "{{date:+3}}", "hebrew": "חנוכה: יום ח׳", "category": "holiday", "subcat": "major" },
+    { "title": "Candle lighting: 16:17", "date": "{{fri:T1617}}", "hebrew": "הדלקת נרות", "category": "candles", "title_orig": "Candle lighting", "memo": "Parashat Miketz" },
+    { "title": "Havdalah: 17:17", "date": "{{sat:T1717}}", "hebrew": "הבדלה", "category": "havdalah", "title_orig": "Havdalah" },
+    { "title": "Asara B'Tevet", "date": "{{date:+12}}", "hebrew": "עשרה בטבת", "category": "holiday", "subcat": "fast", "memo": "Fast commemorating the siege of Jerusalem" },
+    { "title": "Tu BiShvat", "date": "{{date:+45}}", "hebrew": "ט״ו בשבט", "category": "holiday", "subcat": "minor", "memo": "New Year for Trees" },
+    { "title": "Family Day", "date": "{{date:+60}}", "hebrew": "יום המשפחה", "category": "holiday", "subcat": "modern" }
+  ]
+}

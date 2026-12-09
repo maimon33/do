@@ -1,0 +1,65 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//do fixture//EN
+X-WR-TIMEZONE:Asia/Jerusalem
+BEGIN:VEVENT
+UID:jazz-1@fixture
+DTSTART;TZID=Asia/Jerusalem:{{ics:+0T2100}}
+DTEND;TZID=Asia/Jerusalem:{{ics:+0T2300}}
+SUMMARY:Late-night jazz session (sample)
+LOCATION:Jaffa Port, Tel Aviv-Yafo
+GEO:32.0530;34.7505
+DESCRIPTION:Sample event from the demo feed. Open jam\, bring your instrument.
+URL:https://example.com/jazz
+END:VEVENT
+BEGIN:VEVENT
+UID:lights-1@fixture
+DTSTART;TZID=Asia/Jerusalem:{{ics:+0T1700}}
+DTEND;TZID=Asia/Jerusalem:{{ics:+0T2100}}
+RRULE:FREQ=DAILY;COUNT=4
+SUMMARY:Chanukah light trail in the park (sample)
+LOCATION:Yarkon Park, Tel Aviv
+GEO:32.0985;34.8100
+DESCRIPTION:Sample event. Lantern walk for families with sufganiyot stands.
+CATEGORIES:family,Chanukah
+END:VEVENT
+BEGIN:VEVENT
+UID:market-1@fixture
+DTSTART;TZID=Asia/Jerusalem:{{ics:+1T1000}}
+DTEND;TZID=Asia/Jerusalem:{{ics:+1T1600}}
+SUMMARY:Designers' market at the old station (sample)
+LOCATION:HaTachana, Tel Aviv-Yafo
+GEO:32.0596;34.7652
+DESCRIPTION:Sample event. Local designers\, food trucks and live music.
+END:VEVENT
+BEGIN:VEVENT
+UID:kids-theatre@fixture
+DTSTART;TZID=Asia/Jerusalem:{{ics:+2T1030}}
+DTEND;TZID=Asia/Jerusalem:{{ics:+2T1130}}
+SUMMARY:Children's theatre: The Little Lighthouse (sample)
+LOCATION:Suzanne Dellal Centre
+GEO:32.0618;34.7654
+END:VEVENT
+BEGIN:VEVENT
+UID:exhibit@fixture
+DTSTART;VALUE=DATE:{{ymd:-10}}
+DTEND;VALUE=DATE:{{ymd:+40}}
+SUMMARY:Photography exhibition: Light & Sea (sample)
+LOCATION:Tel Aviv Museum of Art
+GEO:32.0776;34.7865
+END:VEVENT
+BEGIN:VEVENT
+UID:run@fixture
+DTSTART:{{ics:+3T0500}}Z
+DTEND:{{ics:+3T0700}}Z
+SUMMARY:Sunrise beach run & swim (sample)
+LOCATION:Gordon Beach
+GEO:32.0839;34.7680
+END:VEVENT
+BEGIN:VEVENT
+UID:cancelled@fixture
+DTSTART;TZID=Asia/Jerusalem:{{ics:+1T2000}}
+STATUS:CANCELLED
+SUMMARY:Cancelled show
+END:VEVENT
+END:VCALENDAR

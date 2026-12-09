@@ -1,0 +1,260 @@
+{
+  "version": 1,
+  "defaults": {
+    "timezone": "Asia/Jerusalem",
+    "area": {
+      "name": "Israel",
+      "bbox": [
+        29.45,
+        34.25,
+        33.35,
+        35.9
+      ]
+    },
+    "translate": {
+      "enabled": true,
+      "maxItemsPerRun": 300,
+      "batchSize": 25,
+      "tier": "free"
+    }
+  },
+  "sources": [
+    {
+      "id": "hebcal-il",
+      "name": "Hebcal — Israeli holidays & Shabbat",
+      "adapter": "hebcal",
+      "kind": "holiday",
+      "enabled": true,
+      "weight": 80,
+      "everyHours": 24,
+      "config": {
+        "geonameid": 293397,
+        "days": 120,
+        "minor": true,
+        "lang": "s"
+      },
+      "attribution": "Hebcal.com, CC BY 4.0",
+      "homepage": "https://www.hebcal.com",
+      "notes": "Holidays drive banners, holiday boosts and Shabbat rules (no trains).",
+      "translate": "auto"
+    },
+    {
+      "id": "open-meteo",
+      "name": "Open-Meteo weather (live, in the app)",
+      "adapter": "client",
+      "kind": "weather",
+      "enabled": true,
+      "weight": 100,
+      "everyHours": 3,
+      "config": {
+        "role": "weather",
+        "urlTemplate": "https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&hourly=temperature_2m,precipitation_probability,weather_code&timezone=auto&forecast_days=7"
+      },
+      "attribution": "Weather data by Open-Meteo.com (CC BY 4.0)",
+      "homepage": "https://open-meteo.com",
+      "notes": "Called by the phone directly; the fetcher only monitors it.",
+      "translate": "auto"
+    },
+    {
+      "id": "osm-culture",
+      "name": "OSM — museums, galleries, theatres, cinemas",
+      "adapter": "overpass",
+      "kind": "place",
+      "enabled": true,
+      "weight": 65,
+      "everyHours": 168,
+      "config": {
+        "filters": [
+          "[\"tourism\"=\"museum\"]",
+          "[\"tourism\"=\"gallery\"]",
+          "[\"amenity\"=\"arts_centre\"]",
+          "[\"amenity\"=\"theatre\"]",
+          "[\"amenity\"=\"cinema\"]",
+          "[\"amenity\"=\"library\"]"
+        ],
+        "named": true
+      },
+      "attribution": "© OpenStreetMap contributors (ODbL)",
+      "homepage": "https://www.openstreetmap.org",
+      "translate": "auto"
+    },
+    {
+      "id": "osm-outdoors",
+      "name": "OSM — beaches, parks, nature, viewpoints, zoos",
+      "adapter": "overpass",
+      "kind": "place",
+      "enabled": true,
+      "weight": 60,
+      "everyHours": 168,
+      "config": {
+        "filters": [
+          "[\"natural\"=\"beach\"]",
+          "[\"leisure\"=\"beach_resort\"]",
+          "[\"leisure\"=\"nature_reserve\"]",
+          "[\"leisure\"=\"park\"]",
+          "[\"tourism\"=\"viewpoint\"]",
+          "[\"tourism\"=\"zoo\"]",
+          "[\"tourism\"=\"aquarium\"]",
+          "[\"tourism\"=\"theme_park\"]",
+          "[\"leisure\"=\"water_park\"]",
+          "[\"leisure\"=\"playground\"]"
+        ],
+        "named": true
+      },
+      "attribution": "© OpenStreetMap contributors (ODbL)",
+      "homepage": "https://www.openstreetmap.org",
+      "translate": "auto"
+    },
+    {
+      "id": "osm-active",
+      "name": "OSM — escape rooms, bowling, ice rinks, spas, markets",
+      "adapter": "overpass",
+      "kind": "place",
+      "enabled": true,
+      "weight": 55,
+      "everyHours": 168,
+      "config": {
+        "filters": [
+          "[\"leisure\"=\"escape_game\"]",
+          "[\"leisure\"=\"bowling_alley\"]",
+          "[\"leisure\"=\"ice_rink\"]",
+          "[\"amenity\"=\"spa\"]",
+          "[\"amenity\"=\"marketplace\"]",
+          "[\"amenity\"=\"nightclub\"]"
+        ],
+        "named": true
+      },
+      "attribution": "© OpenStreetMap contributors (ODbL)",
+      "homepage": "https://www.openstreetmap.org",
+      "translate": "auto"
+    },
+    {
+      "id": "osm-food",
+      "name": "OSM — restaurants, cafés, bars, ice cream",
+      "adapter": "overpass",
+      "kind": "food",
+      "enabled": true,
+      "weight": 45,
+      "everyHours": 168,
+      "config": {
+        "filters": [
+          "[\"amenity\"=\"restaurant\"]",
+          "[\"amenity\"=\"cafe\"]",
+          "[\"amenity\"=\"bar\"]",
+          "[\"amenity\"=\"pub\"]",
+          "[\"amenity\"=\"ice_cream\"]"
+        ],
+        "named": true
+      },
+      "attribution": "© OpenStreetMap contributors (ODbL)",
+      "homepage": "https://www.openstreetmap.org",
+      "notes": "Large: published as 0.5° tiles; the app loads only tiles near you.",
+      "translate": "auto"
+    },
+    {
+      "id": "osm-stations",
+      "name": "OSM — train & light-rail stations",
+      "adapter": "overpass",
+      "kind": "station",
+      "enabled": true,
+      "weight": 100,
+      "everyHours": 720,
+      "config": {
+        "filters": [
+          "[\"railway\"=\"station\"]"
+        ],
+        "named": true
+      },
+      "attribution": "© OpenStreetMap contributors (ODbL)",
+      "homepage": "https://www.openstreetmap.org",
+      "notes": "Used for 'close to a train' travel estimates, not shown as suggestions.",
+      "translate": "auto"
+    },
+    {
+      "id": "tmdb-il",
+      "name": "TMDB — movies in Israeli cinemas",
+      "adapter": "tmdb",
+      "kind": "movie",
+      "enabled": true,
+      "weight": 60,
+      "everyHours": 24,
+      "config": {
+        "region": "IL",
+        "language": "en-US",
+        "pages": 2
+      },
+      "attribution": "This product uses the TMDB API but is not endorsed or certified by TMDB.",
+      "homepage": "https://www.themoviedb.org",
+      "notes": "Needs the TMDB_API_KEY GitHub secret.",
+      "translate": "auto"
+    },
+    {
+      "id": "ai-ideas",
+      "name": "AI — seasonal idea pool",
+      "adapter": "ai",
+      "kind": "idea",
+      "enabled": true,
+      "weight": 50,
+      "everyHours": 72,
+      "config": {
+        "count": 40,
+        "focus": "People living in Israel. Mix at-home, nearby-outdoor and family ideas. Include a few tied to upcoming holidays.",
+        "tier": "free"
+      },
+      "attribution": "Ideas generated with AI",
+      "notes": "Uses the AI engine (ANTHROPIC_API_KEY GitHub secret).",
+      "translate": "auto"
+    },
+    {
+      "id": "curated-ideas",
+      "name": "My ideas (curated)",
+      "adapter": "curated",
+      "kind": "idea",
+      "enabled": true,
+      "weight": 70,
+      "everyHours": 0,
+      "config": {
+        "file": "data/curated/ideas.json"
+      },
+      "attribution": "Hand-picked",
+      "translate": "auto"
+    },
+    {
+      "id": "ticketmaster-il",
+      "name": "Ticketmaster — events in Israel",
+      "adapter": "ticketmaster",
+      "kind": "event",
+      "enabled": false,
+      "weight": 50,
+      "everyHours": 12,
+      "config": {
+        "countryCode": "IL",
+        "size": 200
+      },
+      "attribution": "Ticketmaster Discovery API",
+      "notes": "Disabled until TICKETMASTER_API_KEY is set and coverage for Israel is checked.",
+      "translate": "auto"
+    },
+    {
+      "id": "venue-calendar-example",
+      "name": "Example — a venue's .ics calendar",
+      "adapter": "ical",
+      "kind": "event",
+      "enabled": false,
+      "weight": 60,
+      "everyHours": 12,
+      "config": {
+        "url": "",
+        "categories": [
+          "music",
+          "events"
+        ],
+        "venue": null,
+        "indoor": "yes",
+        "timezone": "Asia/Jerusalem"
+      },
+      "notes": "Template: paste a public .ics URL (venue site, Google Calendar 'public address in iCal format', Meetup group), set categories, enable.",
+      "translate": "auto"
+    }
+  ]
+}

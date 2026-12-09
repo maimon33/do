@@ -1,0 +1,2 @@
+admin_emails         = ["you@example.com"]
+cloudflare_api_token = "set via TF_VAR_cloudflare_api_token instead of this file"

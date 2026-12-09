@@ -1,0 +1,41 @@
+# Local development with Docker only.
+#
+#   docker compose up                            app + admin with sample data → http://localhost:5173  (admin: /admin/)
+#   LIVE=1 docker compose up                     same, against the real APIs (keys from .env, see .env.example)
+#   docker compose run --rm test                 run the tests
+#   docker compose run --rm app npm run fetch    run the fetcher once (add -- --fixtures for sample data)
+#   docker compose --profile preview up --build preview
+#                                                production build in nginx → http://localhost:8080
+#
+# After changing package.json:  docker compose up --build -V   (-V refreshes the container's node_modules)
+
+services:
+  app:
+    build: { context: ., target: dev }
+    image: do-dev
+    ports: ["5173:5173"]
+    # watch whole folders: editors and tools that replace files (instead of writing in place) still trigger a restart
+    command: ["node", "--watch-path=scripts", "--watch-path=fetcher", "--watch-path=shared", "scripts/dev.mjs"]
+    environment:
+      LIVE: ${LIVE:-0}
+      TZ: Asia/Jerusalem   # local times in sample data and logs match the phone
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - .:/app
+      - /app/node_modules   # keep the container's Linux dependencies (esbuild) apart from the host's
+
+  test:
+    profiles: [test]
+    build: { context: ., target: test }
+    image: do-test
+    volumes:
+      - .:/app
+      - /app/node_modules
+
+  preview:
+    profiles: [preview]
+    build: { context: ., target: preview }
+    image: do-preview
+    ports: ["8080:8080"]

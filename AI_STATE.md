@@ -1,0 +1,55 @@
+# AI_STATE
+
+## Purpose & stack
+- "do": find things to do. Mobile-first PWA + desktop layout; admin for sources at `/admin/`.
+- Node 22 ESM, no framework; esbuild bundle; static S3 website + Cloudflare (DNS, cache, Zero Trust Access on `/admin`).
+- Data pipeline: GitHub Actions `fetch.yml` (cron every 3 h, on sources push, on dispatch from admin) → `out/` → bucket.
+
+## Key files
+- `shared/rank.js` — recommendation engine (filters + weighted score + diversity)
+- `fetcher/run.mjs` — fetch/normalize/tile/health/publish
+- `sources/sources.json` — registry (Israel bbox default; Hebcal Tel Aviv; OSM culture/outdoors/active/food/stations; TMDB IL; Claude ideas; curated; Ticketmaster + iCal template disabled)
+- `web/js/views/discover.js` — plan sentence + pickers + results
+- `web/admin/admin.js`, `web/admin/backend.js` — admin UI, GitHub commit/dispatch
+- `terraform/main.tf` — infra for this app (state key `platform/prod/do.tfstate`)
+
+## Decisions
+- Static-only first (user's choice); the maimons-infra EC2 host is the fallback if a server is ever needed (e.g. per-user AI, private APIs, write endpoints).
+- Admin writes go through the GitHub API with a fine-grained PAT stored in the admin's browser (Contents + Actions on this repo only); Cloudflare Access guards the page.
+- Weather is a "client" source: the phone calls Open-Meteo; the fetcher only health-checks it.
+- AI runs only in CI (never per user) through `fetcher/ai/engine.mjs` (cookbook design: free = claude-haiku-5-5, premium = claude-sonnet-5-5 with only ANTHROPIC_API_KEY; AI_FREE_*/AI_PREMIUM_* overrides). Used by the idea generator and by translation (he↔en fill, cached in admin/data/translations.json, 300 items/run cap).
+- Local dev runs in Docker (owner's preference): compose `app` (dev, :5173), `test`, `preview` (nginx, :8080).
+- UI in English and Hebrew (RTL), switch in the header and settings, saved on the device. Hebrew item text from OSM `name:he`/Hebrew `name`, Hebcal `hebrew`, TMDB `he-IL`, Claude (`title_he`), curated `he` fields. Hebrew calendar dates are opt-in.
+
+## Known issues / not verified
+- External APIs were not reachable from the build sandbox: adapters are tested against fixtures only. First live run will tell (admin health page).
+- Opening hours are shown raw (OSM `opening_hours`), not parsed; "day"-only places are hidden after 19:00 instead.
+- Movies have no showtimes (TMDB has none); a movie is suggested with the nearest reachable cinema.
+- Terraform not `terraform validate`d in the sandbox (no binary/providers).
+- Docker image not built in the sandbox (Docker Hub blocked there); the CI `docker` job is its first real build.
+- Ticketmaster coverage for Israel unknown (disabled).
+- Admin UI is English only.
+- iCal / Ticketmaster events have no Hebrew text unless the feed itself is Hebrew; the json adapter can map `he.*` fields.
+
+## Open items
+- Real Israeli event feeds (municipal open data, venue iCal feeds, Meetup groups) — add via admin.
+- Opening-hours parsing; better transit (GTFS) estimates; share-a-plan links.
+
+## Session Log
+### 2026-12-09 — v0.1 MVP
+- Built shared engine, fetcher with 9 adapters, PWA (discover/calendar/saved/settings), admin, CI, Terraform, tests (24).
+
+### 2026-12-09 — Docker for local dev
+- Dockerfile (dev/test/build/preview targets), docker-compose.yml, docker/nginx.conf, .dockerignore; CI builds the test and preview images.
+
+### 2026-12-09 — Hebrew
+- `web/js/i18n.js` (strings, labels, Hebrew sentence grammar, formatters, gematria), all views translated, RTL CSS, Rubik for Hebrew headings.
+- Engine reasons became keys; sources now publish `he` text; curated ideas translated; tests for string parity and Hebrew content.
+
+### 2026-12-09 — AI translation + RTL alignment
+- AI engine ported from cookbook (providers, tiers, usage/cost), translation step with cache/budget/negative cache, admin AI tile + per-source setting, fixture model for offline runs.
+- Text alignment follows the UI direction (mixed-script titles no longer align by their own script); Hebrew hero on one line.
+
+### 2026-12-09 — Time awareness
+- `shared/hours.js`: OSM opening_hours subset + typical hours (`slot`) per place type and per idea; ranking needs enough open time after travel; "open till" chip.
+- Kids: nothing starting after 20:00, plans end 20:30; late → "tomorrow morning?" screen. Passed "till noon/evening" options are disabled; a stale choice searches till midnight and says so.

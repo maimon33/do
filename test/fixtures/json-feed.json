@@ -1,0 +1,1 @@
+{"result": {"records": [{"_id": 1, "name": "Sample record", "date": "{{date:+2}}", "lat": 32.07, "lon": 34.78}]}}

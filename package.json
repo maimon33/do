@@ -1,0 +1,20 @@
+{
+  "name": "do",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Find things to do: a client-side PWA fed by admin-managed external sources. Static on S3 + Cloudflare; sources fetched by a scheduled GitHub Action.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "fetch": "node fetcher/run.mjs",
+    "fetch:fixtures": "node fetcher/run.mjs --fixtures",
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12"
+  }
+}
