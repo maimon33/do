@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Find things to do: a client-side PWA fed by admin-managed external sources. Static on S3 + Cloudflare; sources fetched by a scheduled GitHub Action.",
+  "description": "Find things to do: a client-side PWA fed by admin-managed external sources. Static on S3 + Cloudflare; sources fetched by a Lambda (scheduled + on demand).",
   "engines": {
     "node": ">=22"
   },

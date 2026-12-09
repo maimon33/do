@@ -3,11 +3,12 @@
 //
 //   node fetcher/run.mjs [--fixtures] [--only id,id] [--force] [--out out] [--trigger schedule]
 //
-// Output (synced to the bucket by .github/workflows/fetch.yml):
+// Output (published to the bucket by fetcher/lambda.mjs):
 //   out/data/manifest.json               public: enabled sources, effective weights, file list
 //   out/data/s/<id>.json | <id>.<tile>.json   public: items
 //   out/admin/data/health.json           admin only (behind Cloudflare Access): runs, errors, scores, history
 //   out/admin/data/adapters.json         admin only: adapter catalog for the source editor
+//   out/admin/data/review.json           admin only: AI review of the sources fetched (report only)
 // A source that fails keeps its previous items (served stale) and its error shows in the admin.
 import { readFile, writeFile, mkdir, rm, readdir } from 'node:fs/promises';
 import { join, dirname, resolve } from 'node:path';
@@ -20,6 +21,7 @@ import { normalizeItem, completeness } from '../shared/schema.js';
 import { cityFor, cityTag } from '../shared/places.js';
 import { createAi } from './ai/engine.mjs';
 import { translateItems, wantsTranslation, loadCache, saveCache, TRANSLATE_DEFAULTS } from './translate.mjs';
+import { reviewSource, REVIEW_DEFAULTS } from './review.mjs';
 
 const ROOT = resolve(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const TILE_THRESHOLD = 1500; // above this many geo items, split a source into 0.5° tiles
@@ -137,7 +139,33 @@ export async function run(opts = {}) {
     }
     await saveCache(cachePath, cache, now, tr.cacheDays);
   }
-  health.run.ai = { ...ai.status(), usage: ai.usage(), translate: { ...trTotals, enabled: !!tr.enabled, maxItemsPerRun: tr.maxItemsPerRun } };
+
+  // ---- AI review: flag suspicious items in the sources fetched this run (report only; capped per run) ----
+  const rv = { ...REVIEW_DEFAULTS, ...registry.defaults.review };
+  const review = await readJson(join(adminDir, 'review.json')) || { sources: {} };
+  const rvTotals = { reviewed: 0, flagged: 0, failed: 0 };
+  if (rv.enabled && ai.available()) {
+    const budget = { left: Number(rv.maxItemsPerRun) || 0 };
+    for (const entry of manifest.sources) {
+      const src = registry.sources.find((s) => s.id === entry.id);
+      const items = produced.get(entry.id);
+      if (!src || health.sources[entry.id]?.status !== 'ok' || !items?.length || budget.left <= 0) continue;
+      try {
+        const r = await reviewSource(src, items, { ai, budget, perSource: rv.perSource, tier: rv.tier, today: now.toISOString().slice(0, 10) });
+        if (!r) continue;
+        review.sources[entry.id] = { at: now.toISOString(), ...r };
+        rvTotals.reviewed += r.reviewed; rvTotals.flagged += r.flags.length;
+        log(`  ↳ ${entry.id}: reviewed ${r.reviewed}, flagged ${r.flags.length}, score ${r.score ?? '—'}`);
+      } catch (e) {
+        rvTotals.failed++;
+        log(`  [${entry.id}] review: ${e.message}`);
+      }
+    }
+  }
+  for (const id of Object.keys(review.sources)) if (!registry.sources.some((s) => s.id === id)) delete review.sources[id];
+  review.generatedAt = now.toISOString();
+  await writeFile(join(adminDir, 'review.json'), JSON.stringify(review, null, 1));
+  health.run.ai = { ...ai.status(), usage: ai.usage(), translate: { ...trTotals, enabled: !!tr.enabled, maxItemsPerRun: tr.maxItemsPerRun }, review: { ...rvTotals, enabled: !!rv.enabled, maxItemsPerRun: rv.maxItemsPerRun } };
 
   // Remove item files no longer referenced (deleted/disabled sources, re-tiled sources).
   const keep = new Set(manifest.sources.flatMap((s) => (s.files || []).map((f) => f.path.split('/').pop())));

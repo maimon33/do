@@ -2,6 +2,7 @@
 // a valid Access JWT for that app). Reads/writes the sources registry in S3 through an assumed IAM role; every save
 // also writes an immutable snapshot under admin/config/history/ (never overwritten, so lifecycle rules keep it).
 //   GET /admin/api/sources   PUT /admin/api/sources   GET /admin/api/history   GET /admin/api/history/<name>.json
+//   POST /admin/api/fetch { only?: [ids] }  → starts Lambda FETCH_FUNCTION asynchronously
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -26,12 +27,12 @@ async function accessEmail(req, env) {
 }
 
 // AWS SigV4; `host` is signed but left to fetch to send.
-async function aws(url, { method = 'GET', body = '', service, creds, env }) {
+async function aws(url, { method = 'GET', body = '', headers = {}, service, creds, env }) {
   const u = new URL(url);
   const amzDate = new Date().toISOString().replace(/[:-]|\.\d{3}/g, '');
   const day = amzDate.slice(0, 8);
   const payloadHash = await sha256(body);
-  const sent = { 'x-amz-date': amzDate, 'x-amz-content-sha256': payloadHash, ...(creds.token ? { 'x-amz-security-token': creds.token } : {}), ...(method === 'PUT' ? { 'content-type': 'application/json', 'cache-control': 'no-store' } : {}) };
+  const sent = { 'x-amz-date': amzDate, 'x-amz-content-sha256': payloadHash, ...(creds.token ? { 'x-amz-security-token': creds.token } : {}), ...(method === 'PUT' ? { 'content-type': 'application/json', 'cache-control': 'no-store' } : {}), ...headers };
   const signed = { host: u.host, ...sent };
   const names = Object.keys(signed).sort();
   const query = [...u.searchParams].map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).sort().join('&');
@@ -93,6 +94,12 @@ export default {
     if (snapshot) {
       const res = await s3(env, creds, 'GET', `${history}${snapshot[1]}`);
       return res.ok ? asJson(res) : json({ error: `S3 ${res.status}` }, res.status === 404 || res.status === 403 ? 404 : 502);
+    }
+    if (route === 'POST /admin/api/fetch') {
+      const { only } = await req.json().catch(() => ({}));
+      const payload = JSON.stringify({ only: Array.isArray(only) ? only.map(String) : [], force: true, trigger: 'admin' });
+      const res = await aws(`https://lambda.${env.REGION}.amazonaws.com/2015-03-31/functions/${env.FETCH_FUNCTION}/invocations`, { method: 'POST', body: payload, headers: { 'x-amz-invocation-type': 'Event' }, service: 'lambda', env, creds });
+      return res.status === 202 ? json({ started: true }) : json({ error: `Lambda ${res.status}` }, 502);
     }
     return json({ error: 'not found' }, 404);
   },

@@ -1,7 +1,7 @@
 // Where the admin reads and writes the sources registry, and how it triggers a fetch.
 //   dev    → the local dev server (/__dev/*): writes sources/sources.json, runs the fetcher in-process
 //   worker → /admin/api/* (Cloudflare Worker behind Access): reads/writes admin/config/sources.json in S3 and keeps
-//            a snapshot of every save. The scheduled fetch (fetch.yml, every 3 h) picks up the saved registry.
+//            a snapshot of every save; starts the fetcher Lambda (do-fetch) on demand.
 const cfg = window.DO_ADMIN || { backend: 'dev' };
 
 export const backendKind = cfg.backend;
@@ -30,11 +30,15 @@ export async function saveSources(registry) {
     return 'Saved to sources/sources.json';
   }
   await api('/sources', { method: 'PUT', body: text });
-  return 'Saved. The next scheduled fetch (every 3 h) uses it.';
+  return 'Saved.';
 }
 
-/** Run the fetcher now (all, or some source ids). Dev only. */
+/** Run the fetcher now (all, or some source ids). */
 export async function runFetch(only) {
+  if (cfg.backend === 'worker') {
+    await api('/fetch', { method: 'POST', body: JSON.stringify({ only: only || [] }) });
+    return 'Fetch started. Health and the AI review update when it finishes (~2–5 min).';
+  }
   const res = await fetch('/__dev/run', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ only: only || null, force: true }) });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || 'run failed');

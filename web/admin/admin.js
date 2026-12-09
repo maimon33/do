@@ -4,7 +4,7 @@ import { relTime } from '../../shared/time.js';
 import { backendKind, repoLabel, loadSources, saveSources, runFetch, listHistory, loadSnapshot } from './backend.js';
 
 const S = {
-  registry: null, original: '', health: null, adapters: [], manifest: null,
+  registry: null, original: '', health: null, adapters: [], manifest: null, review: null,
   filter: { q: '', kind: 'all', status: 'all' }, busy: '', error: '',
 };
 const root = document.getElementById('admin');
@@ -23,12 +23,13 @@ const getJson = async (url) => { const r = await fetch(url, { cache: 'no-store' 
 
 async function load() {
   S.error = '';
-  const [health, adapters, manifest] = await Promise.all([
+  const [health, adapters, manifest, review] = await Promise.all([
     getJson('/admin/data/health.json').catch(() => null),
     getJson('/admin/data/adapters.json').catch(() => getJson('./adapters.json').catch(() => [])),
     getJson('/data/manifest.json').catch(() => null),
+    getJson('/admin/data/review.json').catch(() => null),
   ]);
-  Object.assign(S, { health, adapters, manifest });
+  Object.assign(S, { health, adapters, manifest, review });
   try {
     if (!dirty()) { S.registry = await loadSources(); S.original = JSON.stringify(S.registry); }
   } catch (e) { S.error = e.message; }
@@ -57,7 +58,8 @@ function render() {
     <a class="logo" href="/">do<i>.</i></a><span class="tag">admin</span>
     <span class="conn ${backendKind}">${backendKind === 'worker' ? '☁️' : '🛠️'} ${repoLabel()}</span>
     <span class="grow"></span>
-    ${backendKind === 'worker' ? html`<button class="btn ghost" data-history ${S.busy ? 'disabled' : ''}>🕘 History</button>` : html`<button class="btn" data-run ${S.busy ? 'disabled' : ''}>${S.busy === 'run' ? '⏳ Running…' : '▶ Run fetch'}</button>`}
+    ${backendKind === 'worker' ? html`<button class="btn ghost" data-history ${S.busy ? 'disabled' : ''}>🕘 History</button>` : ''}
+    <button class="btn" data-run ${S.busy ? 'disabled' : ''}>${S.busy === 'run' ? '⏳ Running…' : '▶ Run fetch'}</button>
     <button class="btn primary" data-save ${!dirty() || S.busy ? 'disabled' : ''}>${S.busy === 'save' ? '⏳ Saving…' : dirty() ? `💾 Save ${changes()} change${changes() === 1 ? '' : 's'}` : 'Saved'}</button>
   </header>
   <main>
@@ -71,6 +73,8 @@ function render() {
       <div class="tile"><small>Last run</small><b>${h ? relTime(h.run.startedAt) : '—'}</b><em>${h ? `${h.run.trigger} · ${(h.run.durationMs / 1000).toFixed(1)} s${h.run.fixtures ? ' · fixtures' : ''}` : 'never'}</em></div>
       ${aiTile(h?.run?.ai)}
     </section>
+
+    ${reviewPanel()}
 
     ${!S.registry ? '' : html`<section class="panel">
       <div class="toolbar">
@@ -145,7 +149,7 @@ function row(s, h) {
     <span class="num">${(h.count ?? 0).toLocaleString()}</span>
     <span>${h.lastRun ? relTime(h.lastRun) : '—'}<small>${h.durationMs != null ? `${h.durationMs} ms` : ''}${h.lastSuccess && h.status === 'error' ? ` · ok ${relTime(h.lastSuccess)}` : ''}</small></span>
     <span class="spark" aria-label="Last ${hist.length} runs">${hist.slice(-24).map((r) => html`<i class="${r.ok ? 'ok' : 'bad'}" style="height:${r.ok ? Math.max(12, Math.round(((r.count || 0) / max) * 100)) : 100}%" title="${new Date(r.t).toLocaleString()} · ${r.ok ? `${r.count} items` : r.err || 'error'}"></i>`)}</span>
-    <span class="acts"><button class="btn small" data-edit="${s.id}">Edit</button>${backendKind === 'dev' ? html`<button class="btn small ghost" data-runone="${s.id}" title="Fetch this source now">▶</button>` : ''}</span>
+    <span class="acts"><button class="btn small" data-edit="${s.id}">Edit</button><button class="btn small ghost" data-runone="${s.id}" title="Fetch this source now">▶</button></span>
   </div>`;
 }
 
@@ -259,6 +263,18 @@ function openEditor(existingId) {
   });
 }
 
+function reviewPanel() {
+  const r = S.review;
+  if (!r) return '';
+  const all = Object.entries(r.sources || {});
+  const flagged = all.filter(([, v]) => v.flags.length).sort(([, a], [, b]) => b.flags.length - a.flags.length);
+  return html`<section class="panel">
+    <div class="toolbar"><h2>AI review</h2><span class="muted">${all.length} source${all.length === 1 ? '' : 's'} reviewed · ${relTime(r.generatedAt)} · report only, published data is not changed</span></div>
+    ${flagged.length ? flagged.map(([id, v]) => html`<details><summary><b>${id}</b> · ${v.flags.length} flagged of ${v.reviewed} · score ${v.score ?? '—'} · <span class="muted">${v.summary}</span></summary>
+      <ul>${v.flags.map((f) => html`<li><b>${f.title}</b> — ${f.issue}: ${f.reason}</li>`)}</ul></details>`) : html`<p class="muted">Nothing flagged.</p>`}
+  </section>`;
+}
+
 async function historyDialog() {
   let items;
   try { items = await listHistory(); } catch (err) { toast(`History failed: ${err.message}`, { ms: 8000 }); return; }
@@ -298,7 +314,9 @@ root.addEventListener('click', async (e) => {
       const out = await saveSources(S.registry);
       S.original = JSON.stringify(S.registry);
       toast(out, { ms: 6000 });
-      if (backendKind === 'dev') { S.busy = 'run'; render(); await runFetch(null); }
+      S.busy = 'run'; render();
+      const ran = await runFetch(null);
+      if (backendKind === 'worker') toast(`${out} ${ran}`, { ms: 8000 });
     } catch (err) { toast(`Save failed: ${err.message}`, { ms: 10000 }); }
     S.busy = ''; await load();
   }

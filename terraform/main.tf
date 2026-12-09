@@ -71,6 +71,10 @@ data "aws_iam_policy_document" "deploy" {
     actions   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
     resources = ["${aws_s3_bucket.site.arn}/*"]
   }
+  statement {
+    actions   = ["lambda:UpdateFunctionCode", "lambda:GetFunctionConfiguration", "lambda:InvokeFunction"]
+    resources = [aws_lambda_function.fetch.arn]
+  }
 }
 
 resource "aws_iam_role_policy" "deploy" {
@@ -166,6 +170,7 @@ resource "aws_iam_role_policy" "admin_api" {
     Statement = [
       { Effect = "Allow", Action = ["s3:GetObject", "s3:PutObject"], Resource = ["${aws_s3_bucket.site.arn}/${local.sources_key}", "${aws_s3_bucket.site.arn}/${local.history_prefix}*"] },
       { Effect = "Allow", Action = "s3:ListBucket", Resource = aws_s3_bucket.site.arn, Condition = { StringEquals = { "s3:prefix" = local.history_prefix } } },
+      { Effect = "Allow", Action = "lambda:InvokeFunction", Resource = aws_lambda_function.fetch.arn },
     ]
   })
 }
@@ -200,6 +205,7 @@ resource "cloudflare_workers_script" "admin_api" {
     { type = "plain_text", name = "ROLE_ARN", text = aws_iam_role.admin_api.arn },
     { type = "plain_text", name = "BUCKET", text = aws_s3_bucket.site.id },
     { type = "plain_text", name = "SOURCES_KEY", text = local.sources_key },
+    { type = "plain_text", name = "FETCH_FUNCTION", text = aws_lambda_function.fetch.function_name },
     { type = "secret_text", name = "AWS_ACCESS_KEY_ID", text = aws_iam_access_key.admin_api.id },
     { type = "secret_text", name = "AWS_SECRET_ACCESS_KEY", text = aws_iam_access_key.admin_api.secret },
   ]
@@ -217,4 +223,143 @@ resource "cloudflare_workers_route" "admin_api" {
   zone_id = var.zone_id
   pattern = "${var.hostname}/admin/api/*"
   script  = cloudflare_workers_script.admin_api.script_name
+}
+
+# ---------------- Fetcher: Lambda do-fetch (every 3 h + on demand from the admin API) ----------------
+# Terraform owns the function's configuration; its code is deployed by .github/workflows/fetch.yml (zip of fetcher/,
+# shared/, data/curated/), so Terraform creates it from a placeholder and ignores code changes.
+locals {
+  fetch_ssm_prefix = "/do/fetch/"
+  fetch_secrets    = ["ANTHROPIC_API_KEY", "TMDB_API_KEY", "TMDB_TOKEN", "TICKETMASTER_API_KEY", "CLOUDFLARE_API_TOKEN"]
+}
+
+# Created blank; the owner sets the real values (aws ssm put-parameter --overwrite). Terraform never touches a value.
+resource "aws_ssm_parameter" "fetch" {
+  for_each = toset(local.fetch_secrets)
+  name     = "${local.fetch_ssm_prefix}${each.key}"
+  type     = "SecureString"
+  value    = "unset"
+  lifecycle {
+    ignore_changes = [value]
+  }
+}
+
+data "archive_file" "fetch_placeholder" {
+  type        = "zip"
+  output_path = "${path.module}/.terraform/fetch-placeholder.zip"
+  source {
+    filename = "fetcher/lambda.mjs"
+    content  = "export const handler = async () => { throw new Error('code not deployed yet: run .github/workflows/fetch.yml'); };"
+  }
+}
+
+data "aws_iam_policy_document" "lambda_trust" {
+  statement {
+    actions = ["sts:AssumeRole"]
+    principals {
+      type        = "Service"
+      identifiers = ["lambda.amazonaws.com"]
+    }
+  }
+}
+
+resource "aws_iam_role" "fetch" {
+  name               = "do-fetch"
+  assume_role_policy = data.aws_iam_policy_document.lambda_trust.json
+}
+
+resource "aws_iam_role_policy_attachment" "fetch_logs" {
+  role       = aws_iam_role.fetch.name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+}
+
+resource "aws_iam_role_policy" "fetch" {
+  name = "do-fetch"
+  role = aws_iam_role.fetch.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      { Effect = "Allow", Action = "s3:ListBucket", Resource = aws_s3_bucket.site.arn, Condition = { StringLike = { "s3:prefix" = ["data/*", "admin/data/*"] } } },
+      { Effect = "Allow", Action = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"], Resource = ["${aws_s3_bucket.site.arn}/data/*", "${aws_s3_bucket.site.arn}/admin/data/*"] },
+      { Effect = "Allow", Action = "s3:GetObject", Resource = "${aws_s3_bucket.site.arn}/${local.sources_key}" },
+      { Effect = "Allow", Action = "ssm:GetParametersByPath", Resource = "arn:aws:ssm:${var.aws_region}:${data.aws_caller_identity.current.account_id}:parameter${trimsuffix(local.fetch_ssm_prefix, "/")}" },
+    ]
+  })
+}
+
+data "aws_caller_identity" "current" {}
+
+resource "aws_cloudwatch_log_group" "fetch" {
+  name              = "/aws/lambda/do-fetch"
+  retention_in_days = 30
+}
+
+resource "aws_lambda_function" "fetch" {
+  function_name                  = "do-fetch"
+  role                           = aws_iam_role.fetch.arn
+  runtime                        = "nodejs22.x"
+  handler                        = "fetcher/lambda.handler"
+  filename                       = data.archive_file.fetch_placeholder.output_path
+  memory_size                    = 1024
+  timeout                        = 900
+  reserved_concurrent_executions = 1
+  environment {
+    variables = {
+      BUCKET             = aws_s3_bucket.site.id
+      SOURCES_KEY        = local.sources_key
+      SSM_PREFIX         = local.fetch_ssm_prefix
+      SITE_HOST          = var.hostname
+      CLOUDFLARE_ZONE_ID = var.zone_id
+    }
+  }
+  depends_on = [aws_cloudwatch_log_group.fetch, aws_iam_role_policy_attachment.fetch_logs]
+  lifecycle {
+    ignore_changes = [filename, source_code_hash]
+  }
+}
+
+# A failed run is not retried; the next schedule or a click in the admin runs it again.
+resource "aws_lambda_function_event_invoke_config" "fetch" {
+  function_name          = aws_lambda_function.fetch.function_name
+  maximum_retry_attempts = 0
+}
+
+data "aws_iam_policy_document" "scheduler_trust" {
+  statement {
+    actions = ["sts:AssumeRole"]
+    principals {
+      type        = "Service"
+      identifiers = ["scheduler.amazonaws.com"]
+    }
+  }
+}
+
+resource "aws_iam_role" "fetch_schedule" {
+  name               = "do-fetch-schedule"
+  assume_role_policy = data.aws_iam_policy_document.scheduler_trust.json
+}
+
+resource "aws_iam_role_policy" "fetch_schedule" {
+  name = "invoke-do-fetch"
+  role = aws_iam_role.fetch_schedule.id
+  policy = jsonencode({
+    Version   = "2012-10-17"
+    Statement = [{ Effect = "Allow", Action = "lambda:InvokeFunction", Resource = aws_lambda_function.fetch.arn }]
+  })
+}
+
+resource "aws_scheduler_schedule" "fetch" {
+  name                = "do-fetch"
+  schedule_expression = "cron(17 */3 * * ? *)"
+  flexible_time_window {
+    mode = "OFF"
+  }
+  target {
+    arn      = aws_lambda_function.fetch.arn
+    role_arn = aws_iam_role.fetch_schedule.arn
+    input    = jsonencode({ trigger = "schedule" })
+    retry_policy {
+      maximum_retry_attempts = 0
+    }
+  }
 }

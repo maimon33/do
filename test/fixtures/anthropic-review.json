@@ -1,0 +1,1 @@
+{"id": "msg_fixture", "type": "message", "role": "assistant", "model": "claude-haiku-5-5", "content": [{"type": "text", "text": "{\"score\": 80, \"summary\": \"Mostly fine sample.\", \"flags\": [{\"id\": \"0\", \"issue\": \"other\", \"reason\": \"fixture flag\"}]}"}]}

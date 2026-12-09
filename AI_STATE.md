@@ -3,7 +3,7 @@
 ## Purpose & stack
 - "do": find things to do. Mobile-first PWA + desktop layout; admin for sources at `/admin/`.
 - Node 22 ESM, no framework; esbuild bundle; static S3 website + Cloudflare (DNS, cache, Zero Trust Access on `/admin`).
-- Data pipeline: GitHub Actions `fetch.yml` (cron every 3 h, on fetcher/curated push, manual dispatch) reads the registry from S3 → `out/` → bucket.
+- Data pipeline: Lambda `do-fetch` (`fetcher/lambda.mjs`; EventBridge Scheduler every 3 h at :17, on demand from /admin via the Worker, after each code deploy) reads the registry from S3 → /tmp → bucket, then purges Cloudflare. `fetch.yml` only tests/deploys the Lambda code and can start a run by hand.
 
 ## Key files
 - `shared/rank.js` — recommendation engine (filters + weighted score + diversity)
@@ -17,7 +17,9 @@
 ## Decisions
 - Terraform needs >= 1.10 (S3 lockfile); the zone is SSL strict, so `cloudflare_ruleset.ssl_flexible` sets flexible for this host only and is the zone's single `http_config_settings` ruleset (add other hosts' config rules there). The S3 bucket was created outside Terraform and imported.
 - Static-only first (user's choice); the maimons-infra EC2 host is the fallback if a server is ever needed (e.g. per-user AI, private APIs, write endpoints).
-- Admin writes go through the admin API Worker (no GitHub involvement, owner's choice): Access guards `/admin`, the Worker re-verifies the Access JWT (team domain + app AUD bindings). It uses IAM user `do-admin-api` (keys as Worker secrets, can only AssumeRole) → role `do-admin-api` (Get/Put on `admin/config/sources.json` and `admin/config/history/*`, List on the history prefix). Every save writes an immutable snapshot `admin/config/history/<iso>.json`; snapshots instead of S3 versions because the bucket-wide lifecycle expires noncurrent versions after 14 days. Saves take effect at the next scheduled fetch (≤ 3 h); there is no fetch button in production.
+- Admin writes go through the admin API Worker (no GitHub involvement, owner's choice): Access guards `/admin`, the Worker re-verifies the Access JWT (team domain + app AUD bindings). It uses IAM user `do-admin-api` (keys as Worker secrets, can only AssumeRole) → role `do-admin-api` (Get/Put on `admin/config/sources.json` and `admin/config/history/*`, List on the history prefix). Every save writes an immutable snapshot `admin/config/history/<iso>.json`; snapshots instead of S3 versions because the bucket-wide lifecycle expires noncurrent versions after 14 days. Saving starts a fetch (Worker → `lambda:Invoke`, async); the role can invoke only `do-fetch`.
+- Fetcher Lambda: Terraform owns config and creates it from a placeholder zip, ignoring code changes (GitHub deploys code). Reserved concurrency 1 (runs never overlap), no retries. Secrets: SSM SecureStrings under `/do/fetch/` created as "unset" with `ignore_changes = [value]`; the owner sets real values; "unset" counts as missing. Any extra parameter under that prefix (e.g. AI_FREE_API_KEY) becomes an env var.
+- AI review (`fetcher/review.mjs`): after translation, a spread sample (30/source, 150/run, `defaults.review` overrides) of each source fetched OK goes to the model; flags + score + summary in `admin/data/review.json`, shown in the admin. Report only, never changes published data.
 - `deploy.yml` must also never delete `admin/config/`.
 - Weather is a "client" source: the phone calls Open-Meteo; the fetcher only health-checks it.
 - AI runs only in CI (never per user) through `fetcher/ai/engine.mjs` (cookbook design: free = claude-haiku-5-5, premium = claude-sonnet-5-5 with only ANTHROPIC_API_KEY; AI_FREE_*/AI_PREMIUM_* overrides). Used by the idea generator and by translation (he↔en fill, cached in admin/data/translations.json, 300 items/run cap).
@@ -63,3 +65,8 @@
 ### 2026-12-10 — Admin API Worker, sources registry in S3
 - Admin saves/loads via `worker/admin-api.mjs` (Terraform-deployed; workers.dev off); fetch.yml downloads the registry from S3; GitHub token/dispatch removed from the admin.
 - Open: history listing reads one ListObjectsV2 page (first 1000 snapshots); after 1000 saves it needs pagination or pruning.
+
+### 2026-12-10 — Fetcher moved to Lambda; AI review
+- Lambda `do-fetch` + Scheduler + SSM params (Terraform); Worker `POST /admin/api/fetch`; admin Run fetch / per-source ▶ back, save starts a fetch, AI review panel.
+- GitHub Actions no longer fetches; `fetch.yml` = test + deploy Lambda code (+ forced run), manual dispatch invokes the Lambda.
+- Open: SSM values must be set by the owner (until then: no AI, TMDB/Ticketmaster fail, no Cloudflare purge). GitHub secrets for the old fetch (ANTHROPIC/TMDB/…) are now unused.
