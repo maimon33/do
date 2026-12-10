@@ -4,7 +4,7 @@ import { relTime } from '../../shared/time.js';
 import { backendKind, readOnly, schedule, links, repoLabel, loadSources, saveSources, runFetch } from './backend.js';
 
 const S = {
-  registry: null, original: '', health: null, adapters: [], manifest: null, review: null,
+  registry: null, original: '', health: null, adapters: [], manifest: null, review: null, ops: null, discover: null,
   filter: { q: '', kind: 'all', status: 'all' }, busy: '', error: '',
 };
 const root = document.getElementById('admin');
@@ -23,13 +23,15 @@ const getJson = async (url) => { const r = await fetch(url, { cache: 'no-store' 
 
 async function load() {
   S.error = '';
-  const [health, adapters, manifest, review] = await Promise.all([
+  const [health, adapters, manifest, review, ops, discover] = await Promise.all([
     getJson('/admin/data/health.json').catch(() => null),
     getJson('/admin/data/adapters.json').catch(() => getJson('./adapters.json').catch(() => [])),
     getJson('/data/manifest.json').catch(() => null),
     getJson('/admin/data/review.json').catch(() => null),
+    getJson('/admin/data/ops.json').catch(() => null),
+    getJson('/admin/data/discover.json').catch(() => null),
   ]);
-  Object.assign(S, { health, adapters, manifest, review });
+  Object.assign(S, { health, adapters, manifest, review, ops, discover });
   try {
     if (!dirty()) { S.registry = await loadSources(); S.original = JSON.stringify(S.registry); }
   } catch (e) { S.error = e.message; }
@@ -75,6 +77,10 @@ function render() {
       ${aiTile(h?.run?.ai)}
     </section>
 
+    ${runPanel()}
+    ${aiPanel()}
+    ${storagePanel()}
+    ${discoverPanel()}
     ${reviewPanel()}
 
     ${!S.registry ? '' : html`<section class="panel">
@@ -262,6 +268,88 @@ function openEditor(existingId) {
     render();
     toast(`${isNew ? 'Added' : 'Updated'} — remember to Save`);
   });
+}
+
+const mb = (b) => (b >= 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.round((b || 0) / 1e3)} KB`);
+const kTok = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(2)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}k` : String(n || 0));
+const dur = (ms) => (ms == null ? '—' : ms < 60e3 ? `${(ms / 1e3).toFixed(1)} s` : `${Math.floor(ms / 60e3)}m ${Math.round((ms % 60e3) / 1e3)}s`);
+const since = (days) => (S.ops?.history || []).filter((r) => Date.now() - Date.parse(r.t) < days * 864e5);
+
+function runPanel() {
+  const h = S.health;
+  if (!h) return '';
+  const all = Object.values(h.sources);
+  const ran = all.filter((s) => s.lastRun === h.run.startedAt);
+  const count = (st) => ran.filter((s) => s.status === st).length;
+  const runs = (S.ops?.history || []).slice(-14).reverse();
+  return html`<section class="panel">
+    <div class="toolbar"><h2>Last run</h2><span class="muted">${new Date(h.run.startedAt).toLocaleString()} · ${h.run.trigger}${h.run.fixtures ? ' · fixtures' : ''}</span>
+      ${S.ops?.run?.url ? html`<a class="btn small ghost" href="${S.ops.run.url}" target="_blank" rel="noopener">GitHub run ↗</a>` : ''}
+      ${S.ops?.run?.sha ? html`<code class="muted">${S.ops.run.sha.slice(0, 7)}</code>` : ''}</div>
+    <div class="tiles">
+      <div class="tile"><small>Duration</small><b>${dur(h.run.durationMs)}</b><em>${ran.length} of ${all.filter((s) => s.status !== 'disabled').length} sources fetched</em></div>
+      <div class="tile"><small>Items</small><b>${(h.run.totals?.items ?? 0).toLocaleString()}</b><em>${h.run.totals?.enabled ?? '—'} enabled sources</em></div>
+      <div class="tile ${count('error') ? 'bad' : 'ok'}"><small>Results</small><b>${count('ok')}<span> ok</span></b><em>${count('error')} failed · ${count('empty')} empty · ${all.filter((s) => s.stale).length} stale</em></div>
+    </div>
+    ${runs.length ? html`<h3>Recent runs</h3><table class="mini"><thead><tr><th>When</th><th>Trigger</th><th>Duration</th><th>Items</th><th>Errors</th><th>AI calls</th><th>Tokens in / out</th><th>AI cost</th><th></th></tr></thead><tbody>
+      ${runs.map((r) => html`<tr><td>${relTime(r.t)}</td><td>${r.trigger}</td><td>${dur(r.ms)}</td><td>${r.items.toLocaleString()}</td><td class="${r.errors ? 'err' : ''}">${r.errors}</td><td>${r.aiCalls}</td><td>${kTok(r.tokensIn)} / ${kTok(r.tokensOut)}</td><td>${usd(r.aiCost)}</td><td>${r.url ? html`<a href="${r.url}" target="_blank" rel="noopener">↗</a>` : ''}</td></tr>`)}
+    </tbody></table>` : ''}
+  </section>`;
+}
+
+function aiPanel() {
+  const ai = S.health?.run?.ai;
+  if (!ai) return '';
+  const u = ai.usage || {}, tr = ai.translate || {}, rv = ai.review || {};
+  const sum = (rs, k) => rs.reduce((n, r) => n + (r[k] || 0), 0);
+  const d7 = since(7), d30 = since(30);
+  return html`<section class="panel">
+    <div class="toolbar"><h2>AI usage</h2><span class="muted">free tier: <b>${ai.free?.model || 'off'}</b> (${ai.free?.provider || '—'}) · premium tier: <b>${ai.premium?.model || 'off'}</b> (${ai.premium?.provider || '—'}) · set with repo variables AI_FREE_MODEL / AI_PREMIUM_MODEL</span></div>
+    <div class="tiles">
+      <div class="tile"><small>Last run</small><b>${usd(u.cost)}</b><em>${u.calls || 0} calls · ${kTok(u.tokensIn)} in / ${kTok(u.tokensOut)} out${u.errors ? ` · ${u.errors} errors` : ''}</em></div>
+      <div class="tile"><small>Last 7 days</small><b>${usd(sum(d7, 'aiCost'))}</b><em>${d7.length} runs · ${kTok(sum(d7, 'tokensIn') + sum(d7, 'tokensOut'))} tokens</em></div>
+      <div class="tile"><small>Last 30 days</small><b>${usd(sum(d30, 'aiCost'))}</b><em>${d30.length} runs · fetch only${S.discover?.ai ? ` · last discover ${usd(S.discover.ai.cost)}` : ''}</em></div>
+      <div class="tile ${tr.pending ? 'warn' : ''}"><small>Translation</small><b>${tr.translated || 0}<span> done</span></b><em>${tr.cached || 0} from cache · ${tr.pending || 0} waiting · ${tr.failed || 0} failed · max ${tr.maxItemsPerRun ?? '—'}/run</em></div>
+      <div class="tile"><small>Review</small><b>${rv.reviewed || 0}<span> items</span></b><em>${rv.flagged || 0} flagged · max ${rv.maxItemsPerRun ?? '—'}/run</em></div>
+    </div>
+    <div class="grid2">
+      <table class="mini"><thead><tr><th>Model</th><th>Calls</th><th>Tokens in</th><th>Tokens out</th><th>Cost</th></tr></thead><tbody>
+        ${Object.entries(u.byModel || {}).map(([m, v]) => html`<tr><td><code>${m}</code></td><td>${v.calls}</td><td>${kTok(v.tokensIn)}</td><td>${kTok(v.tokensOut)}</td><td>${usd(v.cost)}</td></tr>`)}
+      </tbody></table>
+      <table class="mini"><thead><tr><th>Task</th><th>Calls</th><th>Cost</th></tr></thead><tbody>
+        ${Object.entries(u.byTask || {}).map(([t, v]) => html`<tr><td>${t}</td><td>${v.calls}</td><td>${usd(v.cost)}</td></tr>`)}
+      </tbody></table>
+    </div>
+    ${u.lastError ? html`<p class="err">Last AI error: ${u.lastError}</p>` : ''}
+  </section>`;
+}
+
+function storagePanel() {
+  const st = S.ops?.storage;
+  if (!st) return '';
+  return html`<section class="panel">
+    <div class="toolbar"><h2>Storage (S3)</h2><span class="muted">bucket after the last publish · ${relTime(S.ops.generatedAt)}</span></div>
+    <div class="tiles">
+      <div class="tile"><small>Total</small><b>${mb(st.bytes)}</b><em>${st.objects} objects</em></div>
+      ${Object.entries(st.prefixes).map(([k, v]) => html`<div class="tile"><small>${k === 'app' ? 'app (deploy)' : `${k}/`}</small><b>${mb(v.bytes)}</b><em>${v.objects} objects</em></div>`)}
+    </div>
+    <h3>Largest data files</h3>
+    <table class="mini"><tbody>${st.largest.map((o) => html`<tr><td><code>${o.key}</code></td><td>${mb(o.bytes)}</td></tr>`)}</tbody></table>
+  </section>`;
+}
+
+function discoverPanel() {
+  const d = S.discover;
+  return html`<section class="panel">
+    <div class="toolbar"><h2>Discover</h2><span class="muted">${d ? `${relTime(d.generatedAt)} · ` : ''}weekly, Sundays 04:00 UTC · Claude searches the web for public iCal/JSON feeds; working ones arrive as a PR, disabled</span>
+      ${links.prs ? html`<a class="btn small ghost" href="${links.prs}" target="_blank" rel="noopener">Open PRs ↗</a>` : ''}</div>
+    ${!d ? html`<p class="muted">No discover run yet.</p>` : html`
+      <p>${d.added.length ? `${d.added.length} new feed${d.added.length === 1 ? '' : 's'} proposed` : 'No new working feeds found'} · ${d.rejected.length} rejected · AI ${usd(d.ai?.cost)} (${d.ai?.calls || 0} calls, ${kTok((d.ai?.tokensIn || 0) + (d.ai?.tokensOut || 0))} tokens)</p>
+      ${d.added.map((a) => html`<details><summary><b>${a.name}</b> · <code>${a.id}</code> · ${a.adapter} · ${a.kind} · ${a.items} items</summary>
+        <p><a href="${a.url}" target="_blank" rel="noopener">${a.url}</a><br><span class="muted">${a.notes}</span></p>
+        <ul>${a.sample.map((i) => html`<li>${i.title}${i.start ? ` · ${i.start.slice(0, 10)}` : ''}</li>`)}</ul></details>`)}
+      ${d.rejected.length ? html`<details><summary class="muted">${d.rejected.length} rejected</summary><ul>${d.rejected.map((r) => html`<li>${r.name} — <span class="muted">${r.url || 'no url'}: ${r.why}</span></li>`)}</ul></details>` : ''}`}
+  </section>`;
 }
 
 function reviewPanel() {

@@ -5,11 +5,13 @@ name: Sources maintenance
 #   discover — Claude (web search) proposes new public iCal/JSON feeds; each must return real items → PR adding
 #              them disabled + issue
 #   review   — the latest fetch's AI review (admin/data/review.json) → issue listing flagged items
-# fetch.yml also calls "clean" after its daily run. A PR is reused (force-pushed) while it is open; the alert issue
+# Scheduled: discover every Sunday 04:00 UTC. fetch.yml also calls "clean" after its daily run. A PR is reused (force-pushed) while it is open; the alert issue
 # (assigned to the repo owner) is opened only with a new PR.
 # Only collaborators with write access can run this (GitHub requires it for manual runs; the guard step re-checks).
 # PRs opened with the workflow token do not trigger other workflows; merging does (fetch.yml runs on sources/**).
 on:
+  schedule:
+    - cron: "0 4 * * 0"
   workflow_dispatch:
     inputs:
       action:
@@ -32,7 +34,7 @@ on:
         required: true
 
 concurrency:
-  group: sources-${{ inputs.action }}
+  group: sources-${{ inputs.action || 'discover' }}
   cancel-in-progress: false
 
 permissions: {}
@@ -40,7 +42,7 @@ permissions: {}
 env:
   AWS_REGION: eu-central-1
   BUCKET: do.maimons.dev
-  ACTION: ${{ inputs.action }}
+  ACTION: ${{ inputs.action || 'discover' }}
 
 jobs:
   maintain:
@@ -72,7 +74,6 @@ jobs:
       - run: npm ci
 
       - name: Configure AWS credentials (OIDC)
-        if: env.ACTION != 'discover'
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: arn:aws:iam::236565801201:role/maimons-infra-github-ssm
@@ -100,11 +101,15 @@ jobs:
         run: |
           case "$ACTION" in
             clean)    node fetcher/maintain.mjs clean --health out/health.json --days "$DAYS" --report report.md ;;
-            discover) node fetcher/maintain.mjs discover --max "$MAX" --report report.md ;;
+            discover) node fetcher/maintain.mjs discover --max "$MAX" --report report.md --json discover.json ;;
             review)   node fetcher/maintain.mjs review --review out/review.json --report report.md ;;
             *) echo "::error::unknown action $ACTION"; exit 1 ;;
           esac
           cat report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish discover report to the admin page
+        if: always() && env.ACTION == 'discover' && hashFiles('discover.json') != ''
+        run: aws s3 cp discover.json "s3://$BUCKET/admin/data/discover.json" --cache-control "no-store" --only-show-errors
 
       - name: Open or update PR, alert with an issue
         if: steps.run.outputs.changed == 'true'

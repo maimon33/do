@@ -10,7 +10,8 @@ External sources are fetched by GitHub Actions (`fetch.yml`, daily), not a serve
 - `data/curated/*.json` — hand-written items (curated adapter).
 - `web/` — client (vanilla JS, no framework): `js/main.js` shell + hash routes, `js/views/*`, `js/data.js` (catalog + weather), `sw.js`, `app.css`. `web/admin/` — admin UI (`backend.js` = dev server, or read-only from GitHub).
 - `fetcher/summary.mjs` — markdown run summary (health.json → the fetch job's GitHub summary page).
-- `fetcher/maintain.mjs` — clean / discover / review (used by `sources.yml`). `fetcher/review.mjs` — AI review (report only → `admin/data/review.json`).
+- `fetcher/ops.mjs` — after publishing, fetch.yml lists the bucket and writes `admin/data/ops.json` (GitHub run link, S3 objects/bytes per prefix, last 60 runs with AI calls/tokens/cost). `maintain.mjs discover --json` writes `admin/data/discover.json`. Both feed admin panels (Last run, AI usage, Storage, Discover).
+- `fetcher/maintain.mjs` — clean / discover / review (used by `sources.yml`; discover is scheduled weekly, Sun 04:00 UTC). `fetcher/review.mjs` — AI review (report only → `admin/data/review.json`).
 - `scripts/build.mjs` (esbuild → `dist/`), `scripts/dev.mjs` (dev server + `/__dev/*` admin API).
 - `Dockerfile`, `docker-compose.yml`, `docker/nginx.conf` — local dev/test/preview in containers.
 - `test/` — `node --test`; `test/fixtures/` = recorded API responses with date placeholders (`{{date:+1}}`, `{{ics:+0T2100}}`, `{{fri:T1617}}`) + `demo-sources.json` (fixtures-only sources).

@@ -3,7 +3,7 @@
 // clean and discover may also rewrite sources/sources.json, which the workflow then proposes as a PR.
 //
 //   node fetcher/maintain.mjs clean    --health out/admin/data/health.json --report report.md [--days 3]
-//   node fetcher/maintain.mjs discover --report report.md [--max 8]
+//   node fetcher/maintain.mjs discover --report report.md [--max 8] [--json discover.json]
 //   node fetcher/maintain.mjs review   --review out/admin/data/review.json --report report.md
 //
 // Prints changed=true|false (to $GITHUB_OUTPUT when set): whether sources.json was rewritten / the report has findings.
@@ -69,6 +69,16 @@ export async function tryCandidate(src, { http, ai, env, now, area }) {
   }
 }
 
+/** Discover results for the admin page (admin/data/discover.json). */
+export function discoverJson({ added, rejected, usage, now }) {
+  return {
+    generatedAt: now.toISOString(),
+    added: added.map(({ src, items }) => ({ id: src.id, name: src.name, adapter: src.adapter, kind: src.kind, url: src.config.url, homepage: src.homepage, notes: src.notes, items: items.length, sample: items.slice(0, 3).map((i) => ({ title: i.title, start: i.start })) })),
+    rejected: rejected.map(({ c, why }) => ({ name: c.name || c.id, url: c.config?.url, why })),
+    ai: { calls: usage.calls, tokensIn: usage.tokensIn, tokensOut: usage.tokensOut, cost: usage.cost, byModel: usage.byModel },
+  };
+}
+
 export function reviewReport(review) {
   const flagged = Object.entries(review?.sources || {}).filter(([, v]) => v.flags?.length).sort(([, a], [, b]) => b.flags.length - a.flags.length);
   if (!flagged.length) return '';
@@ -116,6 +126,7 @@ async function main(cmd, args) {
     report = `${added.length ? `Found ${added.length} new feed${added.length === 1 ? '' : 's'} that returned real items. They are added **disabled**: enable the ones you want after merging.\n\n${added.map(({ src, items }) => `### \`${src.id}\` — ${cell(src.name)} (${src.adapter}, ${src.kind})\n${src.config.url}\n${src.notes}\n\n${items.length} items, e.g.:\n${items.slice(0, 3).map((i) => `- ${cell(i.title)}${i.start ? ` · ${i.start.slice(0, 10)}` : ''}`).join('\n')}\n`).join('\n')}` : 'No new working feeds found this time.\n'}${rejected.length ? `\n<details><summary>${rejected.length} candidate${rejected.length === 1 ? '' : 's'} rejected</summary>\n\n${rejected.map(({ c, why }) => `- ${cell(c.name || c.id)} — ${cell(c.config?.url)}: ${cell(why)}`).join('\n')}\n</details>\n` : ''}`;
     const u = ai.usage();
     report += `\n_AI: ${u.calls} call(s), ~$${u.cost.toFixed(4)}._\n`;
+    if (val('--json')) await writeFile(val('--json'), `${JSON.stringify(discoverJson({ added, rejected, usage: u, now }), null, 1)}\n`);
     changed = added.length > 0;
   } else if (cmd === 'review') {
     report = reviewReport(JSON.parse(await readFile(val('--review'), 'utf8').catch(() => 'null')));

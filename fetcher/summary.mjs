@@ -1,11 +1,11 @@
-// Markdown summary of a fetch run (from admin/data/health.json) for the GitHub job page.
+// Markdown summary of a fetch run (admin/data/health.json + ops.json) for the GitHub job page.
 import { readFile } from 'node:fs/promises';
 
 const secs = (ms) => (ms == null ? '—' : ms < 60e3 ? `${(ms / 1e3).toFixed(1)} s` : `${Math.floor(ms / 60e3)}m ${Math.round((ms % 60e3) / 1e3)}s`);
 const cell = (s) => String(s).replace(/\|/g, '/').replace(/\s+/g, ' ').slice(0, 160);
 const usd = (n) => `$${(n || 0).toFixed(4)}`;
 
-export function summary(h) {
+export function summary(h, ops) {
   const { run } = h;
   const all = Object.entries(h.sources);
   const disabled = all.filter(([, s]) => s.status === 'disabled').map(([id]) => id);
@@ -31,9 +31,12 @@ export function summary(h) {
     '|---|---|--:|--:|--:|--:|---|',
     ...rows,
     ...(disabled.length ? ['', `Disabled: ${disabled.join(', ')}`] : []),
+    ...(ops?.storage ? ['', `**S3:** ${ops.storage.objects} objects, ${(ops.storage.bytes / 1e6).toFixed(1)} MB (${Object.entries(ops.storage.prefixes).map(([k, v]) => `${k} ${(v.bytes / 1e6).toFixed(1)} MB`).join(', ')})`] : []),
   ].join('\n');
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  console.log(summary(JSON.parse(await readFile(process.argv[2] || 'out/admin/data/health.json', 'utf8'))));
+  const dir = process.argv[2] || 'out/admin/data';
+  const ops = await readFile(`${dir}/ops.json`, 'utf8').then(JSON.parse).catch(() => null);
+  console.log(summary(JSON.parse(await readFile(`${dir}/health.json`, 'utf8')), ops));
 }

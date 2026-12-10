@@ -107,6 +107,14 @@ jobs:
           aws s3 cp out/data/manifest.json "s3://$BUCKET/data/manifest.json" --cache-control "public, max-age=60"
           aws s3 sync out/admin/data/ "s3://$BUCKET/admin/data/" --delete --cache-control "no-store" --only-show-errors
 
+      - name: Run and storage stats
+        if: always()
+        run: |
+          [ -f out/admin/data/health.json ] || exit 0
+          aws s3api list-objects-v2 --bucket "$BUCKET" --output json > listing.json
+          node fetcher/ops.mjs --health out/admin/data/health.json --listing listing.json --out out/admin/data/ops.json
+          aws s3 cp out/admin/data/ops.json "s3://$BUCKET/admin/data/ops.json" --cache-control "no-store" --only-show-errors
+
       - name: Purge Cloudflare cache
         if: always()
         run: |

@@ -99,3 +99,10 @@
 
 ### 2026-12-10 — Fetch job summary
 - `fetcher/summary.mjs` renders the GitHub job summary from `out/admin/data/health.json`: run totals, AI models/calls/cost per task/translation backlog, and per source status, items, time, score, translated/waiting, notes (error, stale, warnings, not due). Disabled sources are listed in one line. ⚠️ means stale or a real warning (window drops don't count).
+
+### 2026-12-10 — Admin ops panels; weekly discover
+- New `fetcher/ops.mjs` (fetch.yml step "Run and storage stats", after Publish): `aws s3api list-objects-v2` + health.json → `admin/data/ops.json` (run URL/sha, storage per prefix data/admin/app + 5 largest data files, rolling 60-run history). History survives because fetch.yml syncs admin/data down before running.
+- `sources.yml` runs on a schedule (Sun 04:00 UTC; schedule defaults the action to discover). Discover now configures AWS and uploads `admin/data/discover.json` (added feeds + samples, rejected + reasons, AI usage). Its GitHub summary is the same report.md as the PR body.
+- Admin: panels Last run (tiles + recent runs table with GitHub links), AI usage (tier models, last run/7d/30d cost, per model tokens, per task, translation/review), Storage (S3), Discover. 7/30-day AI cost covers fetch runs only; discover cost is shown separately.
+- GitHub fetch summary gains an S3 line.
+- Open: the repo is public, so Actions logs and summaries (incl. AI cost lines) are public — see the visibility discussion.
