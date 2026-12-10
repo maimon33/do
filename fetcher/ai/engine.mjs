@@ -20,18 +20,25 @@ import { tokenCost } from './prices.mjs';
 const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'test', 'fixtures');
 
 function anthropic({ baseUrl, apiKey, model }, timeoutMs) {
-  return async ({ system, user }, { maxTokens = 4000 }) => {
-    for (let attempt = 0; ; attempt++) {
+  // `tools` takes Anthropic server tools (e.g. web search); a server-tool turn that pauses is resumed (pause_turn).
+  return async ({ system, user }, { maxTokens = 4000, tools }) => {
+    const messages = [{ role: 'user', content: user }];
+    const total = { in: 0, out: 0, text: '' };
+    for (let attempt = 0, turns = 0; ; attempt++) {
       const res = await fetch(`${baseUrl || 'https://api.anthropic.com'}/v1/messages`, {
         method: 'POST',
         signal: AbortSignal.timeout(timeoutMs),
         headers: { 'content-type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
-        body: JSON.stringify({ model, max_tokens: maxTokens, system, messages: [{ role: 'user', content: user }] }),
+        body: JSON.stringify({ model, max_tokens: maxTokens, system, messages, ...(tools ? { tools } : {}) }),
       });
       const data = await res.json().catch(() => ({}));
       if ((res.status === 429 || res.status === 529 || res.status >= 500) && attempt < 2) { await sleep(2000 * (attempt + 1)); continue; }
       if (!res.ok) throw new Error(`anthropic ${res.status}: ${data?.error?.message || res.statusText}`);
-      return { text: (data.content || []).filter((b) => b.type === 'text').map((b) => b.text).join(''), model, in: data.usage?.input_tokens || 0, out: data.usage?.output_tokens || 0 };
+      total.in += data.usage?.input_tokens || 0; total.out += data.usage?.output_tokens || 0;
+      total.text += (data.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('');
+      if (data.stop_reason === 'refusal') throw new Error(`anthropic refused (${data.stop_details?.category || 'no category'})`);
+      if (data.stop_reason === 'pause_turn' && ++turns < 5) { messages.push({ role: 'assistant', content: data.content }); attempt = -1; continue; }
+      return { text: total.text, model, ...total };
     }
   };
 }
@@ -106,14 +113,14 @@ export function createAi({ env = process.env, fixtures = false, log = () => {} }
   }
 
   /** -> reply text. Throws when every provider in the chain failed. */
-  async function complete(prompt, { tier = 'free', task = 'misc', maxTokens, upgrade = false } = {}) {
+  async function complete(prompt, { tier = 'free', task = 'misc', maxTokens, upgrade = false, tools } = {}) {
     const chain = tier === 'premium' ? ['premium', 'free'] : upgrade ? ['free', 'premium'] : ['free'];
     let last = null;
     for (const name of chain) {
       const fn = providers[name];
       if (!fn) continue;
       try {
-        const r = await fn(prompt, { task, maxTokens });
+        const r = await fn(prompt, { task, maxTokens, tools });
         record(task, r);
         return r.text;
       } catch (e) {

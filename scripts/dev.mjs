@@ -53,7 +53,7 @@ createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   const path = decodeURIComponent(url.pathname);
   try {
-    // ---- dev-only admin API (production uses the GitHub API instead) ----
+    // ---- dev-only admin API (the production admin is read-only) ----
     if (path === '/__dev/sources' && req.method === 'GET') return json(res, 200, { content: JSON.parse(await readFile(REGISTRY, 'utf8')) });
     if (path === '/__dev/sources' && req.method === 'PUT') {
       const { content } = await body(req);

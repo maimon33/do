@@ -3,31 +3,32 @@
 ## Purpose & stack
 - "do": find things to do. Mobile-first PWA + desktop layout; admin for sources at `/admin/`.
 - Node 22 ESM, no framework; esbuild bundle; static S3 website + Cloudflare (DNS, cache, Zero Trust Access on `/admin`).
-- Data pipeline: Lambda `do-fetch` (`fetcher/lambda.mjs`; EventBridge Scheduler every 3 h at :17, on demand from /admin via the Worker, after each code deploy) reads the registry from S3 → /tmp → bucket, then purges Cloudflare. `fetch.yml` only tests/deploys the Lambda code and can start a run by hand.
+- Data pipeline: GitHub Actions `fetch.yml` (daily 03:17 UTC, on sources/fetcher/curated push, manual dispatch) → `out/` → bucket; then `sources.yml clean` on the scheduled run. Public repo = free Actions minutes.
 
 ## Key files
 - `shared/rank.js` — recommendation engine (filters + weighted score + diversity)
 - `fetcher/run.mjs` — fetch/normalize/tile/health/publish
-- `sources/sources.json` — seed/local-dev copy of the registry; the live one is `s3://do.maimons.dev/admin/config/sources.json` (Israel bbox default; Hebcal Tel Aviv; OSM culture/outdoors/active/food/stations; TMDB IL; Claude ideas; curated; Ticketmaster + iCal template disabled)
+- `sources/sources.json` — the registry, source of truth in git (Israel bbox default; Hebcal Tel Aviv; OSM culture/outdoors/active/food/stations; TMDB IL; Claude ideas; curated; Ticketmaster + iCal template disabled)
 - `web/js/views/discover.js` — plan sentence + pickers + results
-- `web/admin/admin.js`, `web/admin/backend.js` — admin UI; talks to the dev server or the admin API
-- `worker/admin-api.mjs` — Cloudflare Worker on `/admin/api/*`: Access JWT check, SigV4 by hand, S3 registry + history
+- `web/admin/admin.js`, `web/admin/backend.js` — admin UI; edits via the dev server locally, read-only in production (reads sources.json from raw.githubusercontent.com, links to GitHub)
+- `fetcher/maintain.mjs` — clean / discover / review commands behind `.github/workflows/sources.yml`
+- `fetcher/review.mjs` — AI review of fetched data (report only → `admin/data/review.json`)
 - `terraform/main.tf` — infra for this app (state key `platform/prod/do.tfstate`)
 
 ## Decisions
 - Terraform needs >= 1.10 (S3 lockfile); the zone is SSL strict, so `cloudflare_ruleset.ssl_flexible` sets flexible for this host only and is the zone's single `http_config_settings` ruleset (add other hosts' config rules there). The S3 bucket was created outside Terraform and imported.
 - Static-only first (user's choice); the maimons-infra EC2 host is the fallback if a server is ever needed (e.g. per-user AI, private APIs, write endpoints).
-- Admin writes go through the admin API Worker (no GitHub involvement, owner's choice): Access guards `/admin`, the Worker re-verifies the Access JWT (team domain + app AUD bindings). It uses IAM user `do-admin-api` (keys as Worker secrets, can only AssumeRole) → role `do-admin-api` (Get/Put on `admin/config/sources.json` and `admin/config/history/*`, List on the history prefix). Every save writes an immutable snapshot `admin/config/history/<iso>.json`; snapshots instead of S3 versions because the bucket-wide lifecycle expires noncurrent versions after 14 days. Saving starts a fetch (Worker → `lambda:Invoke`, async); the role can invoke only `do-fetch`.
-- Fetcher Lambda: Terraform owns config and creates it from a placeholder zip, ignoring code changes (GitHub deploys code). Reserved concurrency 1 (runs never overlap), no retries. Secrets: SSM SecureStrings under `/do/fetch/` created as "unset" with `ignore_changes = [value]`; the owner sets real values; "unset" counts as missing. Any extra parameter under that prefix (e.g. AI_FREE_API_KEY) becomes an env var.
+- Everything runs on GitHub Actions (owner's choice after trying a Worker + Lambda; both removed 2026-12-10). Production admin is read-only: no tokens in the browser; sources change only through git (PRs from `sources.yml` or manual edits). History = git history of sources.json.
+- `sources.yml` (manual: clean | discover | review; clean also after the daily fetch): clean → PR setting `enabled: false` on sources bad (failed or 0 items) in their last N runs spread over ≥ N-1 days; discover → Claude premium tier + `web_search_20260318` proposes iCal/JSON feeds, each must return ≥1 normalized item, added `enabled: false` with notes; review → issue from review.json. Branch `bot/sources-<action>` is force-pushed while its PR is open; a new PR also opens an alert issue assigned to the owner. Requires repo setting "Allow GitHub Actions to create pull requests" (on). Workflow-token PRs don't trigger CI.
+- Manual workflow runs are limited to collaborators with write access: GitHub enforces it for workflow_dispatch; a guard step re-checks `collaborators/<actor>/permission`. No `pull_request_target` / comment triggers anywhere, so fork PRs never see secrets.
 - AI review (`fetcher/review.mjs`): after translation, a spread sample (30/source, 150/run, `defaults.review` overrides) of each source fetched OK goes to the model; flags + score + summary in `admin/data/review.json`, shown in the admin. Report only, never changes published data.
-- `deploy.yml` must also never delete `admin/config/`.
 - Weather is a "client" source: the phone calls Open-Meteo; the fetcher only health-checks it.
 - AI runs only in CI (never per user) through `fetcher/ai/engine.mjs` (cookbook design: free = claude-haiku-5-5, premium = claude-sonnet-5-5 with only ANTHROPIC_API_KEY; AI_FREE_*/AI_PREMIUM_* overrides). Used by the idea generator and by translation (he↔en fill, cached in admin/data/translations.json, 300 items/run cap).
 - Local dev runs in Docker (owner's preference): compose `app` (dev, :5173), `test`, `preview` (nginx, :8080).
 - UI in English and Hebrew (RTL), switch in the header and settings, saved on the device. Hebrew item text from OSM `name:he`/Hebrew `name`, Hebcal `hebrew`, TMDB `he-IL`, Claude (`title_he`), curated `he` fields. Hebrew calendar dates are opt-in.
 
 ## Known issues / not verified
-- OSM (Overpass) sources fail from Lambda: overpass-api.de refuses AWS IPs (UND_ERR_CONNECT_TIMEOUT; probed 2026-12-10), public mirrors return 200 without usable JSON. Last good data is served stale. Owner chose to leave it for now; options considered: Cloudflare Worker proxy for Overpass (untested), or OSM-only GitHub schedule (needs publish merging).
+- overpass-api.de refuses AWS IPs (probed from Lambda 2026-12-10); fine from GitHub Actions. Don't move fetching to AWS without a proxy.
 - External APIs were not reachable from the build sandbox: adapters are tested against fixtures only. First live run will tell (admin health page).
 - Opening hours are shown raw (OSM `opening_hours`), not parsed; "day"-only places are hidden after 19:00 instead.
 - Movies have no showtimes (TMDB has none); a movie is suggested with the nearest reachable cinema.
@@ -71,3 +72,8 @@
 - Lambda `do-fetch` + Scheduler + SSM params (Terraform); Worker `POST /admin/api/fetch`; admin Run fetch / per-source ▶ back, save starts a fetch, AI review panel.
 - GitHub Actions no longer fetches; `fetch.yml` = test + deploy Lambda code (+ forced run), manual dispatch invokes the Lambda.
 - Open: SSM values must be set by the owner (until then: no AI, TMDB/Ticketmaster fail, no Cloudflare purge). GitHub secrets for the old fetch (ANTHROPIC/TMDB/…) are now unused.
+
+### 2026-12-10 — Back to GitHub Actions; sources maintenance workflow
+- Destroyed Lambda, Scheduler, SSM params, Worker, IAM user/roles (Terraform); deleted `admin/config/` from S3. sources.json in git is the source of truth again; fetch.yml fetches daily.
+- New `sources.yml` (clean/discover/review → PR + alert issue), `fetcher/maintain.mjs`; AI engine's Anthropic provider takes server tools and resumes `pause_turn`.
+- Open: ANTHROPIC_API_KEY / TMDB / Ticketmaster GitHub secrets must be added by the owner (discover and AI review need the Anthropic key).

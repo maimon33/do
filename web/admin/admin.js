@@ -1,7 +1,7 @@
 // do · admin — manage, score and monitor sources. Lives behind Cloudflare Access (/admin/*).
 import { html, sheet, toast } from '../js/ui.js';
 import { relTime } from '../../shared/time.js';
-import { backendKind, repoLabel, loadSources, saveSources, runFetch, listHistory, loadSnapshot } from './backend.js';
+import { backendKind, readOnly, schedule, links, repoLabel, loadSources, saveSources, runFetch } from './backend.js';
 
 const S = {
   registry: null, original: '', health: null, adapters: [], manifest: null, review: null,
@@ -56,13 +56,14 @@ function render() {
   root.innerHTML = String(html`
   <header class="bar">
     <a class="logo" href="/">do<i>.</i></a><span class="tag">admin</span>
-    <span class="conn ${backendKind}">${backendKind === 'worker' ? '☁️' : '🛠️'} ${repoLabel()}</span>
+    <span class="conn ${backendKind}">${backendKind === 'github' ? '🐙' : '🛠️'} ${repoLabel()}</span>
     <span class="grow"></span>
-    ${backendKind === 'worker' ? html`<button class="btn ghost" data-history ${S.busy ? 'disabled' : ''}>🕘 History</button>` : ''}
+    ${readOnly ? html`<a class="btn ghost" href="${links.history}" target="_blank" rel="noopener">🕘 History</a><a class="btn ghost" href="${links.prs}" target="_blank" rel="noopener">🔀 Open PRs</a><a class="btn" href="${links.sources}" target="_blank" rel="noopener">🧰 Clean / discover / review</a><a class="btn" href="${links.fetch}" target="_blank" rel="noopener">▶ Run fetch</a><a class="btn primary" href="${links.edit}" target="_blank" rel="noopener">✏️ Edit on GitHub</a>` : html`
     <button class="btn" data-run ${S.busy ? 'disabled' : ''}>${S.busy === 'run' ? '⏳ Running…' : '▶ Run fetch'}</button>
-    <button class="btn primary" data-save ${!dirty() || S.busy ? 'disabled' : ''}>${S.busy === 'save' ? '⏳ Saving…' : dirty() ? `💾 Save ${changes()} change${changes() === 1 ? '' : 's'}` : 'Saved'}</button>
+    <button class="btn primary" data-save ${!dirty() || S.busy ? 'disabled' : ''}>${S.busy === 'save' ? '⏳ Saving…' : dirty() ? `💾 Save ${changes()} change${changes() === 1 ? '' : 's'}` : 'Saved'}</button>`}
   </header>
   <main>
+    ${readOnly ? html`<section class="panel callout"><b>Read-only.</b> Sources live in git; changes arrive as pull requests (from the sources workflow) or edits on GitHub. Fetch runs <b>${schedule}</b> on GitHub Actions, or by hand from the workflow page. Only repository collaborators can run workflows.</section>` : ''}
     ${S.error ? html`<section class="panel callout bad"><b>Problem:</b> ${S.error}</section>` : ''}
 
     <section class="tiles">
@@ -82,7 +83,7 @@ function render() {
         <input type="search" placeholder="Search…" value="${S.filter.q}" data-filter="q" aria-label="Search sources">
         <div class="seg">${kinds.map((k) => html`<button data-kind="${k}" aria-pressed="${String(S.filter.kind === k)}">${k}</button>`)}</div>
         <div class="seg">${[['all', 'All'], ['problems', 'Problems'], ['disabled', 'Disabled']].map(([k, l]) => html`<button data-status="${k}" aria-pressed="${String(S.filter.status === k)}">${l}</button>`)}</div>
-        <button class="btn" data-add>＋ Add source</button>
+        ${readOnly ? '' : html`<button class="btn" data-add>＋ Add source</button>`}
       </div>
       <div class="table" role="table" aria-label="Sources">
         <div class="tr th" role="row"><span>Source</span><span>On</span><span>Weight</span><span>Quality</span><span>Items</span><span>Last run</span><span>History</span><span></span></div>
@@ -143,13 +144,13 @@ function row(s, h) {
       ${h.error && s.enabled !== false ? html`<small class="err">⚠ ${h.error}</small>` : ''}
       ${(h.warnings || []).map((w) => html`<small class="warnline">${w}</small>`)}
       ${translateLine(s, h)}</span></span>
-    <span><label class="switch"><input type="checkbox" data-toggle="${s.id}" ${s.enabled !== false ? 'checked' : ''} aria-label="Enable ${s.name}"><i></i></label></span>
+    <span><label class="switch"><input type="checkbox" data-toggle="${s.id}" ${s.enabled !== false ? 'checked' : ''} ${readOnly ? 'disabled' : ''} aria-label="Enable ${s.name}"><i></i></label></span>
     <span class="weight"><input type="range" min="0" max="100" step="5" value="${s.weight ?? 50}" data-weight="${s.id}" aria-label="Weight for ${s.name}"><output>${s.weight ?? 50}</output></span>
     <span>${score == null ? html`<span class="muted">—</span>` : html`<span class="score"><i style="width:${score}%" class="${score >= 75 ? 'ok' : score >= 50 ? 'warn' : 'bad'}"></i></span><small>${score} · ${h.successRate == null ? '' : `${Math.round(h.successRate * 100)}% ok`}${h.completeness != null ? ` · ${Math.round(h.completeness * 100)}% complete` : ''}</small>`}</span>
     <span class="num">${(h.count ?? 0).toLocaleString()}</span>
     <span>${h.lastRun ? relTime(h.lastRun) : '—'}<small>${h.durationMs != null ? `${h.durationMs} ms` : ''}${h.lastSuccess && h.status === 'error' ? ` · ok ${relTime(h.lastSuccess)}` : ''}</small></span>
     <span class="spark" aria-label="Last ${hist.length} runs">${hist.slice(-24).map((r) => html`<i class="${r.ok ? 'ok' : 'bad'}" style="height:${r.ok ? Math.max(12, Math.round(((r.count || 0) / max) * 100)) : 100}%" title="${new Date(r.t).toLocaleString()} · ${r.ok ? `${r.count} items` : r.err || 'error'}"></i>`)}</span>
-    <span class="acts"><button class="btn small" data-edit="${s.id}">Edit</button><button class="btn small ghost" data-runone="${s.id}" title="Fetch this source now">▶</button></span>
+    <span class="acts"><button class="btn small" data-edit="${s.id}">${readOnly ? 'View' : 'Edit'}</button>${readOnly ? '' : html`<button class="btn small ghost" data-runone="${s.id}" title="Fetch this source now">▶</button>`}</span>
   </div>`;
 }
 
@@ -205,10 +206,10 @@ function openEditor(existingId) {
         <label>Notes<textarea rows="2" data-f="notes">${src.notes || ''}</textarea></label>`}
       </div>
       <div class="sheet-foot">
-        ${isNew ? '' : html`<button type="button" class="btn danger" data-delete>Delete</button><button type="button" class="btn" data-dup>Duplicate</button>`}
+        ${isNew || readOnly ? '' : html`<button type="button" class="btn danger" data-delete>Delete</button><button type="button" class="btn" data-dup>Duplicate</button>`}
         <span class="grow"></span>
-        <button type="button" class="btn" data-close>Cancel</button>
-        <button type="submit" class="btn primary">${isNew ? 'Add' : 'Apply'}</button>
+        <button type="button" class="btn" data-close>${readOnly ? 'Close' : 'Cancel'}</button>
+        ${readOnly ? '' : html`<button type="submit" class="btn primary">${isNew ? 'Add' : 'Apply'}</button>`}
       </div>
     </form>`;
   }, { label: 'Edit source', className: 'side' });
@@ -275,24 +276,6 @@ function reviewPanel() {
   </section>`;
 }
 
-async function historyDialog() {
-  let items;
-  try { items = await listHistory(); } catch (err) { toast(`History failed: ${err.message}`, { ms: 8000 }); return; }
-  const close = sheet(() => html`
-    <div class="editor">
-      <div class="sheet-head"><h2>Saved versions</h2><button type="button" class="icon" data-close aria-label="Close">✕</button></div>
-      <div class="sheet-body">
-        <p class="muted">Every save is kept in S3. Loading a version puts it in the editor; save to restore it.</p>
-        ${items.length ? items.map((v) => html`<p class="toolbar"><span>${new Date(v.at).toLocaleString()} · ${relTime(v.at)} · ${(v.size / 1024).toFixed(1)} KB</span><span class="grow"></span><button type="button" class="btn small" data-load="${v.name}">Load</button></p>`) : html`<p class="muted">No saved versions yet.</p>`}
-      </div>
-    </div>`, { label: 'Saved versions' });
-  close.el.addEventListener('click', async (e) => {
-    const name = e.target.closest('[data-load]')?.dataset.load;
-    if (!name || (dirty() && !confirm('Discard your unsaved changes and load this version?'))) return;
-    try { S.registry = await loadSnapshot(name); close(); render(); toast('Version loaded. Save to restore it.', { ms: 6000 }); } catch (err) { toast(`Load failed: ${err.message}`, { ms: 8000 }); }
-  });
-}
-
 // ---------------- events ----------------
 root.addEventListener('click', async (e) => {
   const t = e.target.closest('button');
@@ -301,7 +284,6 @@ root.addEventListener('click', async (e) => {
   if (t.dataset.status) { S.filter.status = t.dataset.status; render(); }
   if (t.dataset.edit) openEditor(t.dataset.edit);
   if (t.hasAttribute('data-add')) openEditor(null);
-  if (t.hasAttribute('data-history')) historyDialog();
   if (t.hasAttribute('data-run') || t.dataset.runone) {
     if (dirty() && !confirm('You have unsaved changes; the fetch uses the saved sources. Run anyway?')) return;
     S.busy = 'run'; render();
@@ -314,9 +296,7 @@ root.addEventListener('click', async (e) => {
       const out = await saveSources(S.registry);
       S.original = JSON.stringify(S.registry);
       toast(out, { ms: 6000 });
-      S.busy = 'run'; render();
-      const ran = await runFetch(null);
-      if (backendKind === 'worker') toast(`${out} ${ran}`, { ms: 8000 });
+      if (backendKind === 'dev') { S.busy = 'run'; render(); await runFetch(null); }
     } catch (err) { toast(`Save failed: ${err.message}`, { ms: 10000 }); }
     S.busy = ''; await load();
   }

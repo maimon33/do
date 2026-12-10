@@ -3,7 +3,7 @@
 //
 //   node fetcher/run.mjs [--fixtures] [--only id,id] [--force] [--out out] [--trigger schedule]
 //
-// Output (published to the bucket by fetcher/lambda.mjs):
+// Output (synced to the bucket by .github/workflows/fetch.yml):
 //   out/data/manifest.json               public: enabled sources, effective weights, file list
 //   out/data/s/<id>.json | <id>.<tile>.json   public: items
 //   out/admin/data/health.json           admin only (behind Cloudflare Access): runs, errors, scores, history

@@ -1,0 +1,136 @@
+name: Sources maintenance
+
+# Manual actions on sources/sources.json (Actions → Sources maintenance → Run workflow):
+#   clean    — sources that failed or returned nothing in their last N runs → PR disabling them + issue
+#   discover — Claude (web search) proposes new public iCal/JSON feeds; each must return real items → PR adding
+#              them disabled + issue
+#   review   — the latest fetch's AI review (admin/data/review.json) → issue listing flagged items
+# fetch.yml also calls "clean" after its daily run. A PR is reused (force-pushed) while it is open; the alert issue
+# (assigned to the repo owner) is opened only with a new PR.
+# Only collaborators with write access can run this (GitHub requires it for manual runs; the guard step re-checks).
+# PRs opened with the workflow token do not trigger other workflows; merging does (fetch.yml runs on sources/**).
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "What to do"
+        type: choice
+        options: [clean, discover, review]
+        default: clean
+      days:
+        description: "clean: dead after this many bad runs in a row"
+        required: false
+        default: "3"
+      max:
+        description: "discover: most new feeds to propose"
+        required: false
+        default: "8"
+  workflow_call:
+    inputs:
+      action:
+        type: string
+        required: true
+
+concurrency:
+  group: sources-${{ inputs.action }}
+  cancel-in-progress: false
+
+permissions: {}
+
+env:
+  AWS_REGION: eu-central-1
+  BUCKET: do.maimons.dev
+  ACTION: ${{ inputs.action }}
+
+jobs:
+  maintain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      id-token: write
+      contents: write
+      pull-requests: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Only collaborators with write access
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          ACTOR: ${{ github.triggering_actor }}
+        run: |
+          p=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$ACTOR/permission" -q .permission 2>/dev/null || echo none)
+          case "$p" in admin|maintain|write) echo "$ACTOR: $p" ;; *) echo "::error::$ACTOR has '$p' access; only collaborators with write access may run this"; exit 1 ;; esac
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci
+
+      - name: Configure AWS credentials (OIDC)
+        if: env.ACTION != 'discover'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::236565801201:role/maimons-infra-github-ssm
+          aws-region: ${{ env.AWS_REGION }}
+          audience: sts.amazonaws.com
+
+      - name: Download latest health and review
+        if: env.ACTION != 'discover'
+        run: |
+          mkdir -p out
+          aws s3 cp "s3://$BUCKET/admin/data/health.json" out/health.json --only-show-errors
+          aws s3 cp "s3://$BUCKET/admin/data/review.json" out/review.json --only-show-errors || echo '{"sources":{}}' > out/review.json
+
+      - name: Run ${{ env.ACTION }}
+        id: run
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          AI_PREMIUM_PROVIDER: ${{ vars.AI_PREMIUM_PROVIDER }}
+          AI_PREMIUM_MODEL: ${{ vars.AI_PREMIUM_MODEL }}
+          AI_PREMIUM_BASE_URL: ${{ vars.AI_PREMIUM_BASE_URL }}
+          AI_PREMIUM_API_KEY: ${{ secrets.AI_PREMIUM_API_KEY }}
+          AI_TIMEOUT_MS: "300000"
+          DAYS: ${{ inputs.days || '3' }}
+          MAX: ${{ inputs.max || '8' }}
+        run: |
+          case "$ACTION" in
+            clean)    node fetcher/maintain.mjs clean --health out/health.json --days "$DAYS" --report report.md ;;
+            discover) node fetcher/maintain.mjs discover --max "$MAX" --report report.md ;;
+            review)   node fetcher/maintain.mjs review --review out/review.json --report report.md ;;
+            *) echo "::error::unknown action $ACTION"; exit 1 ;;
+          esac
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open or update PR, alert with an issue
+        if: steps.run.outputs.changed == 'true'
+        env:
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          gh label create sources --color 0E8A16 --description "Automated sources maintenance" 2>/dev/null || true
+          today=$(date -u +%F)
+          if [ "$ACTION" = review ]; then
+            gh issue create --title "AI review of fetched data ($today)" --body-file report.md --label sources --assignee "$OWNER"
+            exit 0
+          fi
+          case "$ACTION" in clean) title="Disable dead sources ($today)" ;; discover) title="New sources discovered ($today)" ;; esac
+          branch="bot/sources-$ACTION"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$branch"
+          git commit -qam "sources: $ACTION ($today)"
+          git push -qf origin "$branch"
+          pr=$(gh pr list --head "$branch" --state open --json url -q '.[0].url')
+          if [ -n "$pr" ]; then
+            gh pr edit "$pr" --title "$title" --body-file report.md
+            echo "Updated $pr" >> "$GITHUB_STEP_SUMMARY"
+          else
+            pr=$(gh pr create --base main --head "$branch" --title "$title" --body-file report.md --label sources)
+            { echo "A sources PR needs your review: $pr"; echo; cat report.md; } > issue.md
+            gh issue create --title "$title" --body-file issue.md --label sources --assignee "$OWNER"
+            echo "Opened $pr" >> "$GITHUB_STEP_SUMMARY"
+          fi

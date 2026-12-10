@@ -1,5 +1,5 @@
-// sources/sources.json: the list of sources. In CI it is downloaded from S3 (admin/config/sources.json,
-// written by /admin through the admin API); locally it is the repo copy. Validation errors stop the run: a broken registry should never publish.
+// sources/sources.json: the list of sources, kept in git. Changed by merging the sources workflow's PRs
+// (.github/workflows/sources.yml) or by hand. Validation errors stop the run: a broken registry should never publish.
 import { readFile } from 'node:fs/promises';
 import { ADAPTERS } from './adapters/index.mjs';
 
