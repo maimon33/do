@@ -2,6 +2,7 @@
   "version": 1,
   "defaults": {
     "timezone": "Asia/Jerusalem",
+    "horizonDays": 30,
     "area": {
       "name": "Israel",
       "bbox": [

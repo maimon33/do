@@ -82,16 +82,19 @@ export async function run(opts = {}) {
       if (adapter.needsAi && !ai.available()) throw new Error('no AI provider configured (set ANTHROPIC_API_KEY)');
       const raw = await adapter.fetch(src, { http, ai, env, now, area: src.area || registry.defaults.area, root: ROOT, peek, log: (m) => log(`  [${src.id}] ${m}`) });
       const seen = new Set();
+      let outside = 0;
       for (const r of raw) {
         const it = normalizeItem(r, { source: src.id, defaults: src.defaults });
         if (!it) continue;
+        if (!inWindow(it, now, registry.defaults.horizonDays) || !inArea(it, registry.defaults.area)) { outside++; continue; }
         if (it.kind === 'event') withCity(it);
         if (seen.has(it.id)) continue;
         seen.add(it.id);
         items.push(it);
       }
-      const dropped = raw.length - items.length;
+      const dropped = raw.length - items.length - outside;
       if (dropped > 0) h.warnings.push(`${dropped} of ${raw.length} records dropped (no title or duplicate)`);
+      if (outside > 0) h.warnings.push(`${outside} of ${raw.length} records outside the ${registry.defaults.horizonDays}-day window or the area`);
       if (!items.length && adapter.mode !== 'client') h.warnings.push('returned no items');
       h.count = items.length;
       h.completeness = items.length ? round(items.reduce((s, i) => s + completeness(i), 0) / items.length) : null;
@@ -178,6 +181,23 @@ export async function run(opts = {}) {
   await writeFile(join(adminDir, 'adapters.json'), JSON.stringify(describeAdapters(), null, 1));
   log(`done in ${health.run.durationMs} ms · ${health.run.totals.items} items · ${health.run.totals.errors} errors`);
   return { manifest, health };
+}
+
+/** Dated items start within `days` from now and (except movies, whose start is the release date) are not over yet. */
+export function inWindow(it, now, days) {
+  if (!it.start) return true;
+  const start = new Date(it.start);
+  if (start > new Date(now.getTime() + days * 864e5)) return false;
+  if (it.kind === 'movie') return true;
+  const end = it.end ? new Date(it.end) : it.allDay ? new Date(start.getTime() + 864e5) : start;
+  return end >= now;
+}
+
+/** Items with coordinates must be inside the area's bbox [south, west, north, east]. */
+export function inArea(it, area) {
+  const b = area?.bbox;
+  if (!b || it.lat == null || it.lon == null) return true;
+  return it.lat >= b[0] && it.lat <= b[2] && it.lon >= b[1] && it.lon <= b[3];
 }
 
 /** Every event carries its city: canonical name in `city`, Hebrew in `he.city`, and as a tag. */

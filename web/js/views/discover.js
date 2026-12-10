@@ -82,7 +82,6 @@ export function renderDiscover() {
   const ctx = currentContext();
   const results = d.loading ? [] : ranked(ctx);
   const tooLate = lateForKids(ctx.window, p.company);
-  const nextRest = ctx.rest.find((r) => r.end > ctx.now && r.start - ctx.now < 2.5 * 864e5);
   const inRest = ctx.rest.some((r) => overlaps(ctx.window.start, ctx.window.end, r.start, r.end));
   const sources = new Set(results.map((r) => r.item.source)).size;
   const heb = hebDate(ctx.window.start, { year: false });
@@ -98,8 +97,7 @@ export function renderDiscover() {
         <span class="ctx" role="listitem"><b>🕒</b>${fmt.window(ctx.window, ctx.now)}${heb ? html` <small>${heb}</small>` : ''}</span>
         ${ctx.weather ? html`<span class="ctx ${ctx.weather.rainProb >= 55 ? 'warn' : ctx.weather.maxTemp >= 24 ? 'sun' : ''}" role="listitem"><b>${ctx.weather.icon}</b>${Math.round(ctx.weather.maxTemp)}° <small>${t('ctx.rain', { p: ctx.weather.rainProb })}</small></span>` : ''}
         ${ctx.holidays.slice(0, 2).map((h) => html`<span class="ctx festive" role="listitem"><b>${holidayIcon(h.title)}</b>${loc(h, 'title')}</span>`)}
-        ${inRest ? html`<span class="ctx warn" role="listitem"><b>🕯️</b>${t('ctx.shabbatNoTrains')}</span>`
-          : nextRest ? html`<span class="ctx" role="listitem"><b>🕯️</b>${t('ctx.shabbatAt', { when: fmt.dateTime(nextRest.start, { weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }) })}</span>` : ''}
+        ${inRest ? html`<span class="ctx warn" role="listitem"><b>🚆</b>${t('ctx.shabbatNoTrains')}</span>` : ''}
       </div>
     </div>
     <div class="right" id="main">

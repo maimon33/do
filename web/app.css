@@ -194,7 +194,6 @@ dialog.sheet::backdrop { background: rgb(20 15 10 / 45%); backdrop-filter: blur(
 .dots { display: flex; gap: 3px; height: 6px; }
 .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); }
 .dots i.h { background: var(--violet); }
-.dots i.s { background: var(--sun); }
 .agenda { display: grid; gap: 10px; }
 .agenda h2 { font-size: 22px; }
 .row { display: flex; gap: 12px; align-items: center; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; text-align: inherit; width: 100%; }

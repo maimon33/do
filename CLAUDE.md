@@ -18,6 +18,8 @@ External sources are fetched by GitHub Actions (`fetch.yml`, daily), not a serve
 ## Conventions
 - Adapters return raw objects; `normalizeItem` is the only gate into published data. Never publish secrets: keys come from env (`${env.X}` in json adapter config).
 - New adapter: add `fetcher/adapters/x.mjs` with `{ id, label, description, kinds, needsEnv, configSchema, fetch }`, register in `adapters/index.mjs`, add a fixture + test. The admin builds its form from `configSchema`.
+- Published data is Israel-only and near-term: `run.mjs#inWindow` keeps dated items not yet over and starting within `defaults.horizonDays` (14–30, default 30; movies exempt from the past check), `inArea` drops coordinates outside `defaults.area.bbox`.
+- Shabbat times (Hebcal candles/havdalah) are fetched but never shown; they only feed `restPeriods` (no trains/buses, shop-hours warning). Holidays are shown.
 - A failing source keeps its previous files (`stale: true` in the manifest); CI fails only when every enabled source fails.
 - Sources with > 1500 geo items are split into 0.5° tiles; the client loads tiles within ~60 km.
 - Ranking must stay pure/synchronous (runs on phones). Israel rules: weekend Fri–Sat; no trains/buses when the outing starts inside Shabbat/yom tov (Hebcal candles→havdalah).

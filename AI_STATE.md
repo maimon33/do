@@ -77,3 +77,7 @@
 - Destroyed Lambda, Scheduler, SSM params, Worker, IAM user/roles (Terraform); deleted `admin/config/` from S3. sources.json in git is the source of truth again; fetch.yml fetches daily.
 - New `sources.yml` (clean/discover/review → PR + alert issue), `fetcher/maintain.mjs`; AI engine's Anthropic provider takes server tools and resumes `pause_turn`.
 - Open: ANTHROPIC_API_KEY / TMDB / Ticketmaster GitHub secrets must be added by the owner (discover and AI review need the Anthropic key).
+
+### 2026-12-10 — Israel-only, 30-day window, Shabbat times hidden
+- Fetcher drops dated items outside now..now+`defaults.horizonDays` (default 30, allowed 14–30) and geo items outside the Israel bbox; counts appear as a source warning.
+- Calendar/planner no longer show candle-lighting/havdalah (owner: no religious times); they still drive the Shabbat transit rule. All holidays kept.

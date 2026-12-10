@@ -25,6 +25,8 @@ export function validateRegistry(reg) {
   }
   const tr = reg.defaults?.translate;
   if (tr != null && (typeof tr !== 'object' || (tr.maxItemsPerRun != null && !(tr.maxItemsPerRun >= 0)) || (tr.tier != null && !['free', 'premium'].includes(tr.tier)))) errors.push('defaults.translate: { enabled, maxItemsPerRun >= 0, batchSize, tier: free|premium }');
+  const hz = reg.defaults?.horizonDays;
+  if (hz != null && !(Number.isInteger(hz) && hz >= 14 && hz <= 30)) errors.push('defaults.horizonDays must be a whole number of days, 14-30');
   const bbox = reg.defaults?.area?.bbox;
   if (bbox && !(Array.isArray(bbox) && bbox.length === 4 && bbox.every(Number.isFinite))) errors.push('defaults.area.bbox must be [south, west, north, east]');
   return errors;
@@ -34,7 +36,7 @@ export async function loadRegistry(path) {
   const reg = JSON.parse(await readFile(path, 'utf8'));
   const errors = validateRegistry(reg);
   if (errors.length) throw new Error(`Invalid ${path}:\n  ${errors.join('\n  ')}`);
-  reg.defaults = { timezone: 'Asia/Jerusalem', ...reg.defaults };
+  reg.defaults = { timezone: 'Asia/Jerusalem', horizonDays: 30, ...reg.defaults };
   reg.sources = reg.sources.map((s) => ({ enabled: true, weight: 50, everyHours: 6, config: {}, ...s }));
   return reg;
 }
