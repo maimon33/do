@@ -1,0 +1,11 @@
+{"TheaterEvents":[
+{"MovieName":"איך לשדוד בנק","MovieId":3747,"Dates":[
+ {"Date":"{{date:+1}}T21:00:00","EventId":"1001","TheaterId":1,"DubbedLanguage":null,"SubtitledLanguage":"עברית","Is3D":null,"IsVIP":false,"IsPreformance":false},
+ {"Date":"{{date:+20}}T21:00:00","EventId":"1002","TheaterId":1,"DubbedLanguage":null,"SubtitledLanguage":"עברית","Is3D":null,"IsVIP":false,"IsPreformance":false}]},
+{"MovieName":"איך לשדוד בנק","MovieId":3747,"Dates":[
+ {"Date":"{{date:+2}}T18:00:00","EventId":"1003","TheaterId":1,"DubbedLanguage":null,"SubtitledLanguage":"עברית","Is3D":true,"IsVIP":true,"IsPreformance":false}]},
+{"MovieName":"סודות פארק הדינוזאורים מדובב לעברית","MovieId":3979,"Dates":[
+ {"Date":"{{date:+1}}T10:00:00","EventId":"1004","TheaterId":1,"DubbedLanguage":"עברית","SubtitledLanguage":null,"Is3D":null,"IsVIP":false,"IsPreformance":false}]},
+{"MovieName":"גיורא זינגר - סטנדאפ","MovieId":2973,"Dates":[
+ {"Date":"{{date:+3}}T21:30:00","EventId":"1005","TheaterId":1,"DubbedLanguage":null,"SubtitledLanguage":null,"Is3D":null,"IsVIP":false,"IsPreformance":true}]}
+],"Genres":[]}

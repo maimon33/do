@@ -14,21 +14,23 @@ const tagsOf = (ev) => [
 export default {
   id: 'planet',
   label: 'Planet cinema showtimes',
-  description: 'Screenings at Planet cinemas (Ayalon, Rishon, Jerusalem, Haifa, Be\'er Sheva, Zichron) with booking links.',
+  description: 'Screenings with booking links from chains on the Quickbook platform: Planet (default) and Rav-Hen (path rh, tenant 10104).',
   kinds: ['movie'],
   configSchema: {
     tenant: { type: 'string', label: 'Quickbook tenant id', default: '10100' },
     base: { type: 'string', label: 'Site', default: 'https://www.planetcinema.co.il' },
+    path: { type: 'string', label: 'API path prefix', default: 'il' },
+    brand: { type: 'string', label: 'Chain name', default: 'Planet' },
     days: { type: 'number', label: 'Days ahead', default: 7 },
   },
   async fetch(source, { http, now, warn = () => {} }) {
-    const c = { tenant: '10100', base: 'https://www.planetcinema.co.il', days: 7, ...source.config };
-    const api = `${c.base}/il/data-api-service/v1/quickbook/${c.tenant}`;
+    const c = { tenant: '10100', base: 'https://www.planetcinema.co.il', path: 'il', brand: 'Planet', days: 7, ...source.config };
+    const api = `${c.base}/${c.path}/data-api-service/v1/quickbook/${c.tenant}`;
     const ymd = (d) => d.toLocaleDateString('sv-SE', { timeZone: 'Asia/Jerusalem' });
     const dates = Array.from({ length: c.days }, (_, i) => ymd(new Date(now.getTime() + i * 864e5)));
 
     const cinemas = (await http.json(`${api}/cinemas/with-event/until/${dates.at(-1)}`, { fixture: 'planet-cinemas.json' }))?.body?.cinemas;
-    if (!Array.isArray(cinemas)) throw new Error('unexpected response from Planet (cinemas list missing): the API may have changed');
+    if (!Array.isArray(cinemas)) throw new Error(`unexpected response from ${c.brand} (cinemas list missing): the API may have changed`);
 
     const films = new Map(), english = new Map(), shows = new Map();
     const jobs = cinemas.flatMap((cin) => dates.flatMap((date) => ['he', 'en'].map((lang) => ({ cin, date, lang }))));
@@ -45,7 +47,7 @@ export default {
       }
     });
     if (failed.length) warn(`${failed.length} of ${jobs.length} requests failed (first: ${failed[0].error.message})`);
-    if (failed.length === jobs.length) throw new Error(`all Planet requests failed: ${failed[0].error.message}`);
+    if (failed.length === jobs.length) throw new Error(`all ${c.brand} requests failed: ${failed[0].error.message}`);
 
     return [...shows.values()].map(({ cin, filmId, list }) => {
       const f = films.get(filmId) || english.get(filmId);
@@ -60,7 +62,7 @@ export default {
         id: `${filmId}-${cin.id}`,
         kind: 'movie',
         title: en?.name || f.name,
-        subtitle: `Planet ${(cin.link?.split('/').pop() || '').replace(/_/g, ' ').replace(/\b\w/g, (x) => x.toUpperCase())}`.trim(),
+        subtitle: `${c.brand} ${(cin.link?.split('/').pop() || '').replace(/_/g, ' ').replace(/\b\w/g, (x) => x.toUpperCase())}`.trim(),
         image: f.posterLink,
         url: f.link,
         address: cin.address?.split(',')[0],
@@ -76,7 +78,7 @@ export default {
         adult: adult || undefined,
         indoor: true,
         price: 2,
-        tags: ['showtimes', 'planet'],
+        tags: ['showtimes', c.brand.toLowerCase().replace(/\W/g, '')],
         he: { title: f.name, subtitle: cin.displayName, city: place?.he },
         extra: { release: f.releaseDate?.slice(0, 10), trailer: f.videoLink },
       };

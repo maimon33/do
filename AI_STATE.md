@@ -88,3 +88,11 @@
 - `http.mjs`: two retries with backoff on network errors/timeouts/429/5xx, `encoding` option, `eachLimit`. Adapters get `warn()`.
 - Paid alternative if scraping breaks: AMODB (~$3–5/mo, 5 chains) — not built.
 - Fixed detail-sheet hero: portrait posters overflowed the 180px banner (pre-existing for TMDB too).
+
+### 2026-12-10 — Seret off; Rav-Hen, Hot Cinema, Leaan added
+- `seret-il` disabled: seret.co.il answers 403 to GitHub Actions runners (works from Israeli IPs).
+- `planet` adapter now takes `path` + `brand`: Rav-Hen is the same Quickbook API at `rav-hen.co.il/rh/…`, tenant 10104 (source `ravhen-il`, 2 cinemas).
+- New `hotcinema` adapter (source `hotcinema-il`): homepage → theater ids + posters, `/tickets/TheaterEvents2?theatreid=N` per theater; booking `/order?theaterId&eventId`. No coordinates in the API → city centre. Dubbed = family; `IsPreformance` (sic) rows are stand-up nights → `kind: event`.
+- New `leaan` adapter (source `leaan-il`): leaan.co.il homepage `__NEXT_DATA__` → `initialState.search.events` (~280 events: music, stand-up, theatre/lectures, kids, sport). Skips sold-out, subscriptions and anything spanning > 2 days (season tickets). Small towns not in `shared/places.js` have no coordinates.
+- Checked and not built: Cinema City (Wix; screenings load through session-bound backend calls behind a bot check), Barby (`/api/*` 403), Lev (cascading per-film dropdown requests — possible, fragile), Tel Aviv/Jerusalem cinematheques (HTML only), Eventim/Go-out/Zappa (no response), Kupat/Smarticket (no public listing data). None of the venue WordPress sites run The Events Calendar REST API.
+- Open: all of the above were verified from an Israeli IP only; the first GitHub run decides whether they're geo-blocked like Seret.

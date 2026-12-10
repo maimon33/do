@@ -209,7 +209,7 @@
       "name": "Seret.co.il — cinema showtimes",
       "adapter": "seret",
       "kind": "movie",
-      "enabled": true,
+      "enabled": false,
       "weight": 65,
       "everyHours": 24,
       "config": {
@@ -219,7 +219,54 @@
       },
       "attribution": "Showtimes: seret.co.il",
       "homepage": "https://www.seret.co.il",
-      "notes": "Scrapes movieTable.asp (all cities x 7 days, windows-1255 HTML). Planet cinemas skipped (planet-il covers them). Cinemas placed at their city centre.",
+      "notes": "Disabled 2026-12-10: seret.co.il answers 403 to GitHub Actions (non-Israeli IPs); works from Israel.",
+      "translate": "auto"
+    },
+    {
+      "id": "ravhen-il",
+      "name": "Rav-Hen cinema showtimes",
+      "adapter": "planet",
+      "kind": "movie",
+      "enabled": true,
+      "weight": 75,
+      "everyHours": 24,
+      "config": {
+        "days": 7,
+        "base": "https://www.rav-hen.co.il",
+        "path": "rh",
+        "tenant": "10104",
+        "brand": "Rav-Hen"
+      },
+      "attribution": "Showtimes: rav-hen.co.il",
+      "homepage": "https://www.rav-hen.co.il",
+      "translate": "auto"
+    },
+    {
+      "id": "hotcinema-il",
+      "name": "Hot Cinema showtimes",
+      "adapter": "hotcinema",
+      "kind": "movie",
+      "enabled": true,
+      "weight": 75,
+      "everyHours": 24,
+      "config": {
+        "days": 7
+      },
+      "attribution": "Showtimes: hotcinema.co.il",
+      "homepage": "https://www.hotcinema.co.il",
+      "translate": "auto"
+    },
+    {
+      "id": "leaan-il",
+      "name": "Leaan — concerts, stand-up, theatre, kids, sport",
+      "adapter": "leaan",
+      "kind": "event",
+      "enabled": true,
+      "weight": 70,
+      "everyHours": 24,
+      "config": {},
+      "attribution": "Events: leaan.co.il",
+      "homepage": "https://www.leaan.co.il",
       "translate": "auto"
     },
     {
