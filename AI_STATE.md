@@ -27,6 +27,7 @@
 - UI in English and Hebrew (RTL), switch in the header and settings, saved on the device. Hebrew item text from OSM `name:he`/Hebrew `name`, Hebcal `hebrew`, TMDB `he-IL`, Claude (`title_he`), curated `he` fields. Hebrew calendar dates are opt-in.
 
 ## Known issues / not verified
+- OSM (Overpass) sources fail from Lambda: overpass-api.de refuses AWS IPs (UND_ERR_CONNECT_TIMEOUT; probed 2026-12-10), public mirrors return 200 without usable JSON. Last good data is served stale. Owner chose to leave it for now; options considered: Cloudflare Worker proxy for Overpass (untested), or OSM-only GitHub schedule (needs publish merging).
 - External APIs were not reachable from the build sandbox: adapters are tested against fixtures only. First live run will tell (admin health page).
 - Opening hours are shown raw (OSM `opening_hours`), not parsed; "day"-only places are hidden after 19:00 instead.
 - Movies have no showtimes (TMDB has none); a movie is suggested with the nearest reachable cinema.
