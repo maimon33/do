@@ -105,4 +105,4 @@
 - `sources.yml` runs on a schedule (Sun 04:00 UTC; schedule defaults the action to discover). Discover now configures AWS and uploads `admin/data/discover.json` (added feeds + samples, rejected + reasons, AI usage). Its GitHub summary is the same report.md as the PR body.
 - Admin: panels Last run (tiles + recent runs table with GitHub links), AI usage (tier models, last run/7d/30d cost, per model tokens, per task, translation/review), Storage (S3), Discover. 7/30-day AI cost covers fetch runs only; discover cost is shown separately.
 - GitHub fetch summary gains an S3 line.
-- Open: the repo is public, so Actions logs and summaries (incl. AI cost lines) are public — see the visibility discussion.
+- Decision: the repo stays public (owner, 2026-12-10). Actions logs and summaries are public: never print secrets, key-bearing URLs or personal data there (rule in CLAUDE.md).
