@@ -119,15 +119,7 @@ jobs:
 
       - name: Summary
         if: always()
-        run: |
-          node -e '
-            const h = require("./out/admin/data/health.json");
-            const ai = h.run.ai || {};
-            const t = ai.translate || {};
-            console.log(`AI: ${ai.free?.model || "off"} · ${ai.usage?.calls || 0} calls · ~$${(ai.usage?.cost || 0).toFixed(4)} · translated ${t.translated || 0}, waiting ${t.pending || 0}\n`);
-            const rows = Object.entries(h.sources).map(([id, s]) => `| ${s.status === "error" ? "❌" : s.status === "ok" ? "✅" : "⏭️"} | ${id} | ${s.count ?? 0} | ${s.autoScore ?? "—"} | ${(s.error || "").replace(/\|/g, "/").slice(0, 120)} |`);
-            console.log(["| | source | items | score | error |", "|---|---|---|---|---|", ...rows].join("\n"));
-          ' >> "$GITHUB_STEP_SUMMARY"
+        run: if [ -f out/admin/data/health.json ]; then node fetcher/summary.mjs >> "$GITHUB_STEP_SUMMARY"; fi
 
   clean:
     needs: fetch

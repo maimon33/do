@@ -96,3 +96,6 @@
 - New `leaan` adapter (source `leaan-il`): leaan.co.il homepage `__NEXT_DATA__` → `initialState.search.events` (~280 events: music, stand-up, theatre/lectures, kids, sport). Skips sold-out, subscriptions and anything spanning > 2 days (season tickets). Small towns not in `shared/places.js` have no coordinates.
 - Checked and not built: Cinema City (Wix; screenings load through session-bound backend calls behind a bot check), Barby (`/api/*` 403), Lev (cascading per-film dropdown requests — possible, fragile), Tel Aviv/Jerusalem cinematheques (HTML only), Eventim/Go-out/Zappa (no response), Kupat/Smarticket (no public listing data). None of the venue WordPress sites run The Events Calendar REST API.
 - Open: all of the above were verified from an Israeli IP only; the first GitHub run decides whether they're geo-blocked like Seret.
+
+### 2026-12-10 — Fetch job summary
+- `fetcher/summary.mjs` renders the GitHub job summary from `out/admin/data/health.json`: run totals, AI models/calls/cost per task/translation backlog, and per source status, items, time, score, translated/waiting, notes (error, stale, warnings, not due). Disabled sources are listed in one line. ⚠️ means stale or a real warning (window drops don't count).

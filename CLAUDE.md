@@ -9,6 +9,7 @@ External sources are fetched by GitHub Actions (`fetch.yml`, daily), not a serve
 - `sources/sources.json` — the source registry, in git. Changed through PRs from `.github/workflows/sources.yml` (clean / discover) or by hand; `/admin` is read-only in production.
 - `data/curated/*.json` — hand-written items (curated adapter).
 - `web/` — client (vanilla JS, no framework): `js/main.js` shell + hash routes, `js/views/*`, `js/data.js` (catalog + weather), `sw.js`, `app.css`. `web/admin/` — admin UI (`backend.js` = dev server, or read-only from GitHub).
+- `fetcher/summary.mjs` — markdown run summary (health.json → the fetch job's GitHub summary page).
 - `fetcher/maintain.mjs` — clean / discover / review (used by `sources.yml`). `fetcher/review.mjs` — AI review (report only → `admin/data/review.json`).
 - `scripts/build.mjs` (esbuild → `dist/`), `scripts/dev.mjs` (dev server + `/__dev/*` admin API).
 - `Dockerfile`, `docker-compose.yml`, `docker/nginx.conf` — local dev/test/preview in containers.
