@@ -80,7 +80,7 @@ export async function run(opts = {}) {
       const missing = (adapter.needsEnv || []).filter((k) => !k.split('|').some((x) => env[x]));
       if (missing.length && !fixtures) throw new Error(`missing secret ${missing.join(', ')}`);
       if (adapter.needsAi && !ai.available()) throw new Error('no AI provider configured (set ANTHROPIC_API_KEY)');
-      const raw = await adapter.fetch(src, { http, ai, env, now, area: src.area || registry.defaults.area, root: ROOT, peek, log: (m) => log(`  [${src.id}] ${m}`) });
+      const raw = await adapter.fetch(src, { http, ai, env, now, area: src.area || registry.defaults.area, root: ROOT, peek, log: (m) => log(`  [${src.id}] ${m}`), warn: (m) => h.warnings.push(m) });
       const seen = new Set();
       let outside = 0;
       for (const r of raw) {

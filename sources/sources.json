@@ -190,6 +190,39 @@
       "translate": "auto"
     },
     {
+      "id": "planet-il",
+      "name": "Planet cinemas — showtimes",
+      "adapter": "planet",
+      "kind": "movie",
+      "enabled": true,
+      "weight": 75,
+      "everyHours": 24,
+      "config": {
+        "days": 7
+      },
+      "homepage": "https://www.planetcinema.co.il",
+      "notes": "Undocumented JSON API of planetcinema.co.il (Quickbook, tenant 10100). Booking link per screening.",
+      "translate": "auto"
+    },
+    {
+      "id": "seret-il",
+      "name": "Seret.co.il — cinema showtimes",
+      "adapter": "seret",
+      "kind": "movie",
+      "enabled": true,
+      "weight": 65,
+      "everyHours": 24,
+      "config": {
+        "days": 7,
+        "cities": "",
+        "exclude": "פלאנט"
+      },
+      "attribution": "Showtimes: seret.co.il",
+      "homepage": "https://www.seret.co.il",
+      "notes": "Scrapes movieTable.asp (all cities x 7 days, windows-1255 HTML). Planet cinemas skipped (planet-il covers them). Cinemas placed at their city centre.",
+      "translate": "auto"
+    },
+    {
       "id": "ai-ideas",
       "name": "AI — seasonal idea pool",
       "adapter": "ai",

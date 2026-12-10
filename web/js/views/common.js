@@ -93,6 +93,27 @@ export function bindCards(root, lookup) {
   });
 }
 
+const FORMAT_TAGS = ['imax', '4dx', '3d', 'vip', 'screenx'];
+
+/** Upcoming screenings by day (first 4 days); a time links to booking when the source gives one. */
+function showtimesBlock(it) {
+  const now = Date.now();
+  const days = new Map();
+  for (const s of it.showtimes) {
+    const at = new Date(s.at);
+    if (at < now) continue;
+    const k = at.toDateString();
+    if (!days.has(k)) { if (days.size === 4) break; days.set(k, []); }
+    days.get(k).push(s);
+  }
+  if (!days.size) return '';
+  const label = (s) => [fmt.time(s.at), ...(s.tags || []).filter((x) => FORMAT_TAGS.includes(x)).map((x) => x.toUpperCase()), s.tags?.includes('dubbed') ? t('show.dubbed') : ''].filter(Boolean).join(' · ');
+  return html`<div class="showtimes"><h3>${t('show.title')}</h3>
+    ${[...days.values()].map((list) => html`<div class="st-day"><b>${fmt.date(list[0].at, { weekday: 'short', day: 'numeric', month: 'short' })}</b><div class="chips">
+      ${list.map((s) => (s.url ? html`<a class="chip info" href="${s.url}" target="_blank" rel="noopener">${label(s)}</a>` : html`<span class="chip">${label(s)}</span>`))}</div></div>`)}
+    ${it.showtimes.some((s) => s.url) ? html`<small>${t('show.book')}</small>` : ''}</div>`;
+}
+
 export function openDetail(r) {
   const it = r.item || r;
   const src = state.data.sourceById?.[it.source];
@@ -111,7 +132,7 @@ export function openDetail(r) {
         ? (it.end ? `${fmt.date(span.start, { day: 'numeric', month: 'short' })} – ${fmt.date(it.end, { day: 'numeric', month: 'short' })}` : withHeb(span.start, fmt.date(span.start, longDate)))
         : withHeb(span.start, fmt.dateTime(span.start, { ...longDate, hour: '2-digit', minute: '2-digit', hour12: false })),
       span.allDay ? '' : t('detail.untilTime', { t: fmt.time(span.end) })],
-    it.kind === 'movie' && it.start && ['🎞️', t('detail.release', { date: fmt.date(it.start, { day: 'numeric', month: 'long', year: 'numeric' }) }),
+    it.kind === 'movie' && it.start && !it.showtimes && ['🎞️', t('detail.release', { date: fmt.date(it.start, { day: 'numeric', month: 'long', year: 'numeric' }) }),
       r.travel?.at ? t('detail.nearestCinema', { name: loc(r.travel.at, 'title') }) : t('detail.showtimes')],
     (place || dist != null) && ['📍', place || t('detail.onMap'),
       dist != null ? [t('detail.away', { d: fmt.km(dist) }), r.travel ? t('detail.about', { m: fmt.min(r.travel.minutes), mode: t(`mode.${r.travel.mode}`) }) : ''].filter(Boolean).join(' · ') : ''],
@@ -131,6 +152,7 @@ export function openDetail(r) {
         <div class="sub">${subtitleOf(it)}</div>
         ${chips(r.reasons)}
         ${desc ? html`<p dir="auto">${desc}</p>` : ''}
+        ${it.showtimes ? showtimesBlock(it) : ''}
         <div class="facts">${facts.map(([ic, a, b]) => html`<div class="fact"><span aria-hidden="true">${ic}</span><div dir="auto">${a}${b ? html`<small>${b}</small>` : ''}</div></div>`)}</div>
         <div class="actions">
           ${geo ? html`<a class="btn primary" href="https://waze.com/ul?ll=${geo}&navigate=yes" target="_blank" rel="noopener">🚗 Waze</a>

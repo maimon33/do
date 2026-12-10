@@ -53,6 +53,10 @@ export const CITIES = [
   ['Safed', 'צפת', 32.9646, 35.496, ['tzfat', 'zefat']],
   ['Rosh Pina', 'ראש פינה', 32.969, 35.542, []],
   ['Kiryat Shmona', 'קריית שמונה', 33.2073, 35.5703, []],
+  ['Kiryat Bialik', 'קריית ביאליק', 32.8275, 35.0858, ['kiryat bialik', 'קרית ביאליק', 'קריון']],
+  ['Even Yehuda', 'אבן יהודה', 32.2696, 34.8877, []],
+  ['Omer', 'עומר', 31.2647, 34.8495, []],
+  ['Beit Gavriel', 'בית גבריאל', 32.7069, 35.5564, []],
 ].map(([en, he, lat, lon, aliases]) => ({ en, he, lat, lon, aliases: [en.toLowerCase(), he, ...aliases] }));
 
 // Longest alias first so "tel aviv-yafo" wins over "yafo", "ramat hasharon" over "hasharon"…

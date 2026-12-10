@@ -165,13 +165,19 @@ dialog.sheet::backdrop { background: rgb(20 15 10 / 45%); backdrop-filter: blur(
 
 /* detail */
 .detail-hero { height: 180px; display: grid; place-items: center; font-size: 84px; background: var(--g); position: relative; }
-.detail-hero img { width: 100%; height: 100%; object-fit: cover; }
+.detail-hero { overflow: hidden; }
+.detail-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
 .detail-hero .close { position: absolute; top: 12px; inset-inline-end: 12px; }
 .detail h2 { font-size: 28px; line-height: 1.1; margin: 16px 0 4px; }
 .detail .sub { color: var(--muted); }
 .facts { display: grid; gap: 0; margin: 16px 0; border-top: 1px solid var(--line); }
 .fact { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
 .fact small { display: block; color: var(--muted); font-size: 13px; }
+.showtimes { margin: 16px 0 0; }
+.showtimes h3 { font-size: 15px; margin: 0 0 6px; }
+.st-day { display: grid; grid-template-columns: 92px 1fr; align-items: baseline; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.st-day .chips { margin-top: 0; }
+.showtimes small { display: block; color: var(--muted); font-size: 13px; margin-top: 6px; }
 .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .attrib { color: var(--muted); font-size: 12.5px; margin-top: 14px; }
 

@@ -1,0 +1,207 @@
+{
+ "body": {
+  "films": [
+   {
+    "id": "8746s2r",
+    "name": "אליז תחת השפעה",
+    "length": 88,
+    "posterLink": "https://www.planetcinema.co.il/xmedia-cw/repo/feats/posters/8746S2R.jpg",
+    "videoLink": "https://www.youtube.com/watch?v=a_leg6JH7_g",
+    "link": "https://www.planetcinema.co.il/films/vanishing-goats/8746s2r",
+    "weight": 0,
+    "releaseYear": "2025",
+    "releaseDate": "2026-12-03T00:00:00",
+    "languages": {
+     "original": [
+      "fr"
+     ],
+     "dubbed": [],
+     "voiceover": [],
+     "subtitles": [
+      "he",
+      "en"
+     ]
+    },
+    "attributeIds": [
+     "2d",
+     "all",
+     "drama",
+     "first-subbed-lang-he",
+     "foreign",
+     "second-subbed-lang-en",
+     "subbed"
+    ]
+   },
+   {
+    "id": "7942d2r",
+    "name": "דג ושמו באסה",
+    "length": 93,
+    "posterLink": "https://www.planetcinema.co.il/xmedia-cw/repo/feats/posters/7942D2R.jpg",
+    "videoLink": "https://www.youtube.com/watch?v=at0fOnMCrWQ",
+    "link": "https://www.planetcinema.co.il/films/the-pout-pout-fish/7942d2r",
+    "weight": 0,
+    "releaseYear": "2026",
+    "releaseDate": "2026-08-20T00:00:00",
+    "languages": {
+     "original": [
+      "he"
+     ],
+     "dubbed": [
+      "he"
+     ],
+     "voiceover": [],
+     "subtitles": []
+    },
+    "attributeIds": [
+     "2d",
+     "all",
+     "animation",
+     "dubbed",
+     "dubbed-lang-he",
+     "family"
+    ]
+   }
+  ],
+  "events": [
+   {
+    "id": "378278",
+    "filmId": "7942d2r",
+    "cinemaId": "1025",
+    "businessDay": "",
+    "eventDateTime": "{{iso:+0T2130}}",
+    "attributeIds": [
+     "2d",
+     "all",
+     "animation",
+     "dubbed",
+     "dubbed-lang-he",
+     "family"
+    ],
+    "languages": {
+     "original": [
+      "he"
+     ],
+     "dubbed": [
+      "he"
+     ],
+     "voiceover": [],
+     "subtitles": []
+    },
+    "bookingLink": "https://tickets5.planetcinema.co.il/api/order/378278?lang=he",
+    "compositeBookingLink": {
+     "type": "PG",
+     "bookingUrl": {
+      "url": "https://tickets5.planetcinema.co.il/api/order/378278",
+      "params": {
+       "lang": "he-IL"
+      }
+     },
+     "obsoleteBookingUrl": "https://tickets5.planetcinema.co.il/api/order/378278?lang=he",
+     "blockOnlineSales": false,
+     "blockOnlineSalesUntil": "2018-10-28",
+     "serviceUrl": "https://www.planetcinema.co.il/booking"
+    },
+    "bookingRouterLaunchLink": "https://www.planetcinema.co.il/il/booking-router/launch/1025/378278?lang=he",
+    "presentationCode": "378278",
+    "soldOut": false,
+    "availabilityRatio": 0.9351,
+    "auditorium": "אולם 8",
+    "auditoriumTinyName": "8"
+   },
+   {
+    "id": "379201",
+    "filmId": "8746s2r",
+    "cinemaId": "1025",
+    "businessDay": "",
+    "eventDateTime": "{{iso:+1T1030}}",
+    "attributeIds": [
+     "2d",
+     "all",
+     "drama",
+     "first-subbed-lang-he",
+     "foreign",
+     "second-subbed-lang-en",
+     "subbed"
+    ],
+    "languages": {
+     "original": [
+      "fr"
+     ],
+     "dubbed": [],
+     "voiceover": [],
+     "subtitles": [
+      "he",
+      "en"
+     ]
+    },
+    "bookingLink": "https://tickets5.planetcinema.co.il/api/order/379201?lang=he",
+    "compositeBookingLink": {
+     "type": "PG",
+     "bookingUrl": {
+      "url": "https://tickets5.planetcinema.co.il/api/order/379201",
+      "params": {
+       "lang": "he-IL"
+      }
+     },
+     "obsoleteBookingUrl": "https://tickets5.planetcinema.co.il/api/order/379201?lang=he",
+     "blockOnlineSales": false,
+     "blockOnlineSalesUntil": "2018-10-28",
+     "serviceUrl": "https://www.planetcinema.co.il/booking"
+    },
+    "bookingRouterLaunchLink": "https://www.planetcinema.co.il/il/booking-router/launch/1025/379201?lang=he",
+    "presentationCode": "379201",
+    "soldOut": false,
+    "availabilityRatio": 0.9573,
+    "auditorium": "אולם 12",
+    "auditoriumTinyName": "12"
+   },
+   {
+    "id": "379190",
+    "filmId": "8746s2r",
+    "cinemaId": "1025",
+    "businessDay": "",
+    "eventDateTime": "{{iso:+1T1700}}",
+    "attributeIds": [
+     "2d",
+     "all",
+     "drama",
+     "first-subbed-lang-he",
+     "foreign",
+     "second-subbed-lang-en",
+     "subbed"
+    ],
+    "languages": {
+     "original": [
+      "fr"
+     ],
+     "dubbed": [],
+     "voiceover": [],
+     "subtitles": [
+      "he",
+      "en"
+     ]
+    },
+    "bookingLink": "https://tickets5.planetcinema.co.il/api/order/379190?lang=he",
+    "compositeBookingLink": {
+     "type": "PG",
+     "bookingUrl": {
+      "url": "https://tickets5.planetcinema.co.il/api/order/379190",
+      "params": {
+       "lang": "he-IL"
+      }
+     },
+     "obsoleteBookingUrl": "https://tickets5.planetcinema.co.il/api/order/379190?lang=he",
+     "blockOnlineSales": false,
+     "blockOnlineSalesUntil": "2018-10-28",
+     "serviceUrl": "https://www.planetcinema.co.il/booking"
+    },
+    "bookingRouterLaunchLink": "https://www.planetcinema.co.il/il/booking-router/launch/1025/379190?lang=he",
+    "presentationCode": "379190",
+    "soldOut": true,
+    "availabilityRatio": 0.9744,
+    "auditorium": "אולם 12",
+    "auditoriumTinyName": "12"
+   }
+  ]
+ }
+}

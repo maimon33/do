@@ -128,3 +128,13 @@ test('kids: nothing after bedtime, and evening plans stop at 20:30', () => {
   assert.deepEqual(titles(rank(items, base({ now: six, company: ['kids'], window: computeWindow({ when: 'now', duration: 'day' }, six) }))), ['Show at 18:30']);
   assert.equal(rank(items, base({ now: six, company: ['friends'], window: computeWindow({ when: 'now', duration: 'day' }, six) })).length, 2);
 });
+
+test('movies with showtimes: next reachable screening that ends in the window, with a "starts at" chip', () => {
+  const M = (title, ...times) => ({ id: `s:${title}`, source: 's', kind: 'movie', title, categories: ['cinema'], lat: 32.075, lon: 34.775, duration: 110, indoor: true,
+    showtimes: times.map(([h, m]) => ({ at: new Date(2026, 11, 9, h, m).toISOString() })) });
+  const items = [M('Soon', [10, 0], [11, 40], [19, 0]), M('Tonight', [20, 0]), M('Gone', [9, 0]), M('Too late to finish', [13, 30])];
+  const r = rank(items, base());
+  assert.deepEqual(titles(r), ['Soon']);
+  const chip = r[0].reasons.find((x) => x.k === 'startsAt');
+  assert.equal(chip.p.time.getHours() * 60 + chip.p.time.getMinutes(), 11 * 60 + 40);
+});

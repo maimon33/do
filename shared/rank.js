@@ -100,7 +100,7 @@ export function rank(items, ctx) {
         reasons.push({ k: 'startsAt', p: { time: span.start, withDay: win.multiDay || span.start.toDateString() !== now.toDateString() }, tone: 'info' });
       } else timely = 0.7;
     }
-    if (item.kind === 'movie') {
+    if (item.kind === 'movie' && !item.showtimes) {
       const rel = item.start ? new Date(item.start) : null;
       if (rel && rel > win.end) continue; // not released yet
       timely = rel && now - rel < 14 * 864e5 ? 0.9 : 0.6;
@@ -109,7 +109,7 @@ export function rank(items, ctx) {
 
     // ---- place ----
     let t = null;
-    if (item.kind === 'movie') {
+    if (item.kind === 'movie' && !item.showtimes) {
       if (!cinemaScanned) {
         cinemaScanned = true;
         for (const c of items) {
@@ -131,13 +131,22 @@ export function rank(items, ctx) {
       if (!r.unknown) t = r;
     }
 
-    // ---- fit: can we get there, do it, and get back? ----
+    // Showtimes: the first screening we can reach and that ends within the window.
     const dur = item.duration || (item.kind === 'event' ? 120 : 60);
+    if (item.showtimes) {
+      const arrive = +win.start + (t ? t.minutes * 60e3 : 0);
+      const next = item.showtimes.map((s) => new Date(s.at)).find((at) => at >= arrive && (win.multiDay || +at + (dur - 30) * 60e3 <= +effEnd));
+      if (!next) continue;
+      timely = next - arrive <= 60 * 60e3 ? 1 : 0.85;
+      reasons.push({ k: 'startsAt', p: { time: next, withDay: win.multiDay || next.toDateString() !== now.toDateString() }, tone: 'info' });
+    }
+
+    // ---- fit: can we get there, do it, and get back? ----
     const need = Math.min(dur, win.budget) + (t ? t.minutes * 2 : 0);
     const minVisit = Math.min(dur, Math.max(20, win.budget * 0.4)); // worth going for at least this long
     if (!win.multiDay && t && t.minutes * 2 + minVisit > win.budget * 1.1) continue;
     const fit = need <= win.budget ? 1 : Math.max(0.2, win.budget / need);
-    if (dur > win.budget * 1.5 && !win.multiDay && item.kind !== 'event') continue;
+    if (dur > win.budget * 1.5 && !win.multiDay && item.kind !== 'event' && !item.showtimes) continue;
 
     // ---- open? (OSM opening_hours, else typical hours) — counted from when we'd arrive ----
     if (item.kind === 'place' || item.kind === 'food' || item.kind === 'idea') {

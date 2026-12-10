@@ -13,6 +13,7 @@
 //   slot      [fromHour, toHour] when it is open / makes sense (to may pass 24: [18, 26]); see shared/hours.js
 //   weather   'sun' | 'hot' | null (needs nice / hot weather)
 //   holidays  [holiday names this fits, e.g. "Chanukah"]
+//   showtimes [{ at: ISO, url?, tags? }] — screenings of a movie at this item's cinema, sorted, max 80
 //   extra     small adapter-specific object (rating, release date, genres...)
 //   he        { title, subtitle, description, address, city } — Hebrew text when the source has it
 // }
@@ -83,6 +84,7 @@ export function normalizeItem(raw, { source, defaults = {} } = {}) {
     slot: slotOf(r.slot),
     weather: r.weather === 'sun' || r.weather === 'hot' ? r.weather : undefined,
     icon: str(r.icon, 8),
+    showtimes: showtimesOf(r.showtimes),
     extra: r.extra && typeof r.extra === 'object' ? r.extra : undefined,
     he: hebrew(hebrewMain(r)),
   };
@@ -120,6 +122,13 @@ export function compact(o) {
 }
 
 export const slug = (s) => String(s).toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 80) || 'x';
+function showtimesOf(v) {
+  if (!Array.isArray(v)) return undefined;
+  const seen = new Set();
+  return v.map((s) => compact({ at: iso(s?.at), url: httpUrl(s?.url), tags: list(s?.tags).slice(0, 6) }))
+    .filter((s) => s.at && !seen.has(s.at + (s.tags || '')) && seen.add(s.at + (s.tags || '')))
+    .sort((a, b) => a.at.localeCompare(b.at)).slice(0, 80);
+}
 const slotOf = (v) => (Array.isArray(v) && v.length === 2 && v.every(Number.isFinite) && v[0] >= 0 && v[0] < v[1] && v[1] <= 30 ? [v[0], v[1]] : undefined);
 const round = (n, d) => Math.round(n * 10 ** d) / 10 ** d;
 

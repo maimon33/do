@@ -81,3 +81,10 @@
 ### 2026-12-10 — Israel-only, 30-day window, Shabbat times hidden
 - Fetcher drops dated items outside now..now+`defaults.horizonDays` (default 30, allowed 14–30) and geo items outside the Israel bbox; counts appear as a source warning.
 - Calendar/planner no longer show candle-lighting/havdalah (owner: no religious times); they still drive the Shabbat transit rule. All holidays kept.
+
+### 2026-12-10 — Cinema showtimes (Planet + Seret)
+- New adapters `planet` (planetcinema.co.il Quickbook API, tenant 10100; Rav-Hen tenant 10104 returned 404) and `seret` (movieTable.asp per city/day). Sources `planet-il`, `seret-il`, daily, 7 days. Live run: 237 + 806 items, ~90 s (Seret is ~440 POSTs at concurrency 3).
+- Cinema City's site sits behind a bot check: deliberately not scraped; its cinemas come through Seret.
+- `http.mjs`: two retries with backoff on network errors/timeouts/429/5xx, `encoding` option, `eachLimit`. Adapters get `warn()`.
+- Paid alternative if scraping breaks: AMODB (~$3–5/mo, 5 chains) — not built.
+- Fixed detail-sheet hero: portrait posters overflowed the 180px banner (pre-existing for TMDB too).

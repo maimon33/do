@@ -1,0 +1,67 @@
+{
+ "body": {
+  "films": [
+   {
+    "id": "7942d2r",
+    "name": "THE POUT POUT FISH",
+    "length": 93,
+    "posterLink": "https://www.planetcinema.co.il/xmedia-cw/repo/feats/posters/7942D2R.jpg",
+    "videoLink": "https://www.youtube.com/watch?v=at0fOnMCrWQ",
+    "link": "https://www.planetcinema.co.il/films/the-pout-pout-fish/7942d2r",
+    "weight": 0,
+    "releaseYear": "2026",
+    "releaseDate": "2026-08-20T00:00:00",
+    "languages": {
+     "original": [
+      "he"
+     ],
+     "dubbed": [
+      "he"
+     ],
+     "voiceover": [],
+     "subtitles": []
+    },
+    "attributeIds": [
+     "2d",
+     "all",
+     "animation",
+     "dubbed",
+     "dubbed-lang-he",
+     "family"
+    ]
+   },
+   {
+    "id": "8746s2r",
+    "name": "Vanishing goats",
+    "length": 88,
+    "posterLink": "https://www.planetcinema.co.il/xmedia-cw/repo/feats/posters/8746S2R.jpg",
+    "videoLink": "https://www.youtube.com/watch?v=a_leg6JH7_g",
+    "link": "https://www.planetcinema.co.il/films/vanishing-goats/8746s2r",
+    "weight": 0,
+    "releaseYear": "2025",
+    "releaseDate": "2026-12-03T00:00:00",
+    "languages": {
+     "original": [
+      "fr"
+     ],
+     "dubbed": [],
+     "voiceover": [],
+     "subtitles": [
+      "he",
+      "en"
+     ]
+    },
+    "attributeIds": [
+     "2d",
+     "all",
+     "drama",
+     "first-subbed-lang-he",
+     "foreign",
+     "second-subbed-lang-en",
+     "subbed"
+    ]
+   }
+  ],
+  "events": []
+ }
+}

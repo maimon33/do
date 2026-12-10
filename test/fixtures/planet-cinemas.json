@@ -1,0 +1,50 @@
+{
+ "body": {
+  "cinemas": [
+   {
+    "id": "1025",
+    "groupId": "group-1025",
+    "displayName": "פלאנט אילון",
+    "link": "https://www.planetcinema.co.il/cinemas/ayalon",
+    "imageUrl": "https://www.planetcinema.co.il/static/dam/jcr:4d089b1c-7c0a-4abc-bdef-bc38f4360962",
+    "address": "קניון אילון - אבא הלל סילבר 301, 3039ddd3-7a45-4944-ab37-a28707334e2b, רמת גן",
+    "addressInfo": {
+     "address1": "קניון אילון - אבא הלל סילבר 301",
+     "address2": null,
+     "address3": null,
+     "address4": "3039ddd3-7a45-4944-ab37-a28707334e2b",
+     "city": "רמת גן",
+     "state": null,
+     "postalCode": null
+    },
+    "bookingUrl": null,
+    "blockOnlineSales": false,
+    "blockOnlineSalesUntil": "2018-10-28",
+    "latitude": 32.100334,
+    "longitude": 34.826633
+   },
+   {
+    "id": "1073",
+    "groupId": "group-1073",
+    "displayName": "פלאנט ירושלים",
+    "link": "https://www.planetcinema.co.il/cinemas/jerusalem",
+    "imageUrl": "https://www.planetcinema.co.il/static/dam/jcr:10d44548-a5a2-41e2-9b82-dc0fe64e63d4",
+    "address": "דרך חברון, מול מתחם התחנה, c067c2fb-1289-4ce7-987a-3777df2a9ed1, ירושלים",
+    "addressInfo": {
+     "address1": "דרך חברון, מול מתחם התחנה",
+     "address2": null,
+     "address3": null,
+     "address4": "c067c2fb-1289-4ce7-987a-3777df2a9ed1",
+     "city": "ירושלים",
+     "state": null,
+     "postalCode": null
+    },
+    "bookingUrl": null,
+    "blockOnlineSales": false,
+    "blockOnlineSalesUntil": "2018-10-28",
+    "latitude": 31.762255,
+    "longitude": 35.22564
+   }
+  ]
+ }
+}
