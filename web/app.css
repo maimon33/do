@@ -166,7 +166,9 @@ dialog.sheet::backdrop { background: rgb(20 15 10 / 45%); backdrop-filter: blur(
 .sheet-head { display: flex; align-items: center; gap: 10px; padding: 10px 16px 10px 20px; }
 .sheet-head h2 { font-size: 22px; margin-inline-end: auto; }
 .grab { width: 44px; height: 5px; border-radius: 9px; background: var(--line); margin: 8px auto 0; }
-.sheet-body { padding: 4px 20px calc(20px + var(--safe-b)); overflow-y: auto; }
+.sheet-body { padding: 4px 20px calc(20px + var(--safe-b)); overflow-y: auto; min-height: 0; overscroll-behavior: contain; }
+/* While a sheet is open the page behind it must not scroll (iOS otherwise hands swipes to the page). */
+html:has(dialog.sheet[open]) { overflow: hidden; }
 .sheet-foot { padding: 12px 20px calc(12px + var(--safe-b)); border-top: 1px solid var(--line); display: flex; gap: 10px; }
 .sheet-foot .btn { flex: 1; }
 @media (min-width: 720px) { dialog.sheet { margin: auto; border-radius: 26px; } }
@@ -187,7 +189,10 @@ dialog.sheet::backdrop { background: rgb(20 15 10 / 45%); backdrop-filter: blur(
 .field input, .field select { font: inherit; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); }
 
 /* detail */
-.detail-hero { height: 180px; display: grid; place-items: center; font-size: 84px; background: var(--g); position: relative; }
+/* The detail sheet wraps hero + body; the wrapper must be a shrinking flex column too, or .sheet-body grows to its
+   content, the dialog clips it and there is nothing to scroll (long details, showtimes). Hero stays, body scrolls. */
+.detail { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.detail-hero { flex: none; height: 180px; display: grid; place-items: center; font-size: 84px; background: var(--g); position: relative; }
 .detail-hero { overflow: hidden; }
 .detail-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
 .detail-hero .close { position: absolute; top: 12px; inset-inline-end: 12px; }
