@@ -36,6 +36,7 @@ const DEFAULTS = {
   location: { ...CITIES[0], mode: 'default' },
   theme: 'auto', seed: 1,
   hebrewDates: false, // optional: show the Hebrew calendar date next to dates
+  resultsView: 'list', // 'list' | 'map' — Discover and Saved
 };
 
 const read = (k, d) => { try { return { ...d, ...JSON.parse(localStorage.getItem(k) || '{}') }; } catch { return { ...d }; } };
@@ -62,7 +63,7 @@ export function setPrefs(patch) {
   write(KEY, state.prefs);
   notify();
 }
-export function resetPrefs() { setPrefs({ ...DEFAULTS, location: state.prefs.location, theme: state.prefs.theme }); }
+export function resetPrefs() { setPrefs({ ...DEFAULTS, location: state.prefs.location, theme: state.prefs.theme, resultsView: state.prefs.resultsView }); }
 
 export function toggleSaved(item) {
   if (state.saved[item.id]) delete state.saved[item.id];

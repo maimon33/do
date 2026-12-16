@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { sample, reviewSource } from '../fetcher/review.mjs';
 import { normalizeItem } from '../shared/schema.js';
 import { run } from '../fetcher/run.mjs';
+import { fixtureNow } from './now.js';
 
 const items = Array.from({ length: 10 }, (_, i) => normalizeItem({ kind: 'event', title: `Item ${i}`, id: String(i) }, { source: 's' }));
 const src = { id: 's', name: 'S', adapter: 'json', kind: 'event' };
@@ -30,7 +31,7 @@ test('reviewSource maps flags to real items, clamps score, normalizes issues, sp
 
 test('fixtures run writes admin/data/review.json and records review usage', async () => {
   const out = await mkdtemp(join(tmpdir(), 'do-review-'));
-  const { health } = await run({ fixtures: true, out, force: true, log: () => {} });
+  const { health } = await run({ fixtures: true, now: fixtureNow(), out, force: true, log: () => {} });
   const review = JSON.parse(await readFile(join(out, 'admin', 'data', 'review.json'), 'utf8'));
   const reviewed = Object.values(review.sources);
   assert.ok(reviewed.length > 0, 'some sources reviewed');
@@ -42,6 +43,6 @@ test('fixtures run writes admin/data/review.json and records review usage', asyn
 test('a failing model never breaks the run', async () => {
   const out = await mkdtemp(join(tmpdir(), 'do-review-'));
   const ai = { available: () => true, status: () => ({}), usage: () => ({}), async complete() { throw new Error('down'); } };
-  const { health } = await run({ fixtures: true, out, force: true, ai, log: () => {} });
+  const { health } = await run({ fixtures: true, now: fixtureNow(), out, force: true, ai, log: () => {} });
   assert.ok(health.run.ai.review.failed > 0);
 });

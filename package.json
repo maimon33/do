@@ -16,5 +16,8 @@
   },
   "devDependencies": {
     "esbuild": "^0.25.12"
+  },
+  "dependencies": {
+    "leaflet": "^1.9.4"
   }
 }

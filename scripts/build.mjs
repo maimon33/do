@@ -24,6 +24,7 @@ await mkdir(join(OUT, 'admin', 'assets'), { recursive: true });
 const bundle = async (entryPoints, outdir) => {
   const r = await build({
     entryPoints, bundle: true, minify: true, format: 'esm', target: ['es2020', 'safari15'], sourcemap: true,
+    splitting: true, chunkNames: 'chunk-[hash]', assetNames: '[name]-[hash]', loader: { '.png': 'file' }, // Leaflet: lazy chunk + its CSS images
     outdir, entryNames: '[name]-[hash]', metafile: true, write: true, logLevel: 'warning', legalComments: 'none',
   });
   return Object.keys(r.metafile.outputs).filter((p) => !p.endsWith('.map')).map((p) => relative(OUT, resolve(p)).split('\\').join('/'));

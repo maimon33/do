@@ -6,6 +6,7 @@ import { computeWindow, dayKey, fromDayKey, overlaps, availableDurations } from 
 import { rank, restPeriods, holidayKey, lateForKids } from '../../../shared/rank.js';
 import { weatherFor } from '../data.js';
 import { card, bindCards, hebDate } from './common.js';
+import { viewToggle, bindViewToggle, isMapView, mapView, mountMap } from './map.js';
 import { t, label, loc, fmt, getLang, listJoin, holidayName } from '../i18n.js';
 
 /** Everything the ranking needs, derived from prefs + data. Also used by the calendar. */
@@ -29,7 +30,7 @@ let last = { key: '', results: [] };
 
 function ranked(ctx) {
   const p = state.prefs;
-  const key = JSON.stringify([p, state.data.items.length, ctx.window.start.getTime() / 60000 | 0, ctx.weather?.rainProb, ctx.weather?.maxTemp]);
+  const key = JSON.stringify([{ ...p, resultsView: undefined }, state.data.items.length, ctx.window.start.getTime() / 60000 | 0, ctx.weather?.rainProb, ctx.weather?.maxTemp]);
   if (key === last.key) return last.results;
   const results = rank(state.data.items, {
     window: ctx.window, origin: p.location, transport: p.transport, interests: p.interests, moods: p.moods, company: p.company,
@@ -85,6 +86,7 @@ export function renderDiscover() {
   const inRest = ctx.rest.some((r) => overlaps(ctx.window.start, ctx.window.end, r.start, r.end));
   const sources = new Set(results.map((r) => r.item.source)).size;
   const heb = hebDate(ctx.window.start, { year: false });
+  const showMap = !d.loading && !tooLate && results.length > 0 && isMapView();
 
   return html`
   <section class="discover" aria-labelledby="h1">
@@ -104,15 +106,17 @@ export function renderDiscover() {
       <div class="results-head" ${tooLate ? raw('hidden') : ''}>
         <h2>${d.loading ? t('results.loading') : results.length ? t('results.title') : t('results.none')}</h2>
         ${results.length ? html`<span class="count">${t(sources === 1 ? 'results.count1' : 'results.count', { n: results.length, s: sources })}</span>` : ''}
-        <button class="btn small shuffle" type="button" data-shuffle aria-label="${t('shuffle.aria')}"><span>↻</span> ${t('shuffle')}</button>
+        ${results.length ? viewToggle() : ''}
+        <button class="btn small shuffle" type="button" data-shuffle aria-label="${t('shuffle.aria')}"><span>↻</span> <span class="lbl">${t('shuffle')}</span></button>
       </div>
-      <div class="cards" id="cards" style="margin-top:12px">
+      ${showMap ? mapView(results) : ''}
+      <div class="cards" id="cards" style="margin-top:12px" ${showMap ? raw('hidden') : ''}>
         ${d.loading ? [1, 2, 3, 4].map(() => html`<div class="skeleton"></div>`) :
           d.error && !d.items.length ? html`<div class="empty-state"><b>${t(d.error)}</b>${t('error.retry')}</div>` :
           tooLate ? html`<div class="empty-state late"><span class="moon" aria-hidden="true">🌙</span><b>${t('late.title')}</b>${t('late.body')}<br><br>
             <button class="btn primary small" data-late="tomorrow">${t('late.tomorrow')}</button> <button class="btn small" data-late="nokids">${t('late.noKids')}</button></div>` :
           !results.length ? html`<div class="empty-state"><b>${t('empty.title')}</b>${t('empty.body')}<br><br><button class="btn small" data-clear>${t('empty.clear')}</button></div>` :
-          results.map((r, i) => card(r, i, { feature: i === 0 }))}
+          showMap ? '' : results.map((r, i) => card(r, i, { feature: i === 0 }))}
       </div>
     </div>
   </section>`;
@@ -124,6 +128,8 @@ export { holidayName };
 
 export function bindDiscover(root) {
   bindCards(root, (id) => last.results.find((r) => r.item.id === id));
+  bindViewToggle(root);
+  if (root.querySelector('[data-map]')) mountMap(root, last.results);
   root.addEventListener('click', (e) => {
     const pick = e.target.closest('[data-pick]')?.dataset.pick;
     if (pick) openPicker(pick);

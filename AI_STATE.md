@@ -106,3 +106,10 @@
 - Admin: panels Last run (tiles + recent runs table with GitHub links), AI usage (tier models, last run/7d/30d cost, per model tokens, per task, translation/review), Storage (S3), Discover. 7/30-day AI cost covers fetch runs only; discover cost is shown separately.
 - GitHub fetch summary gains an S3 line.
 - Decision: the repo stays public (owner, 2026-12-10). Actions logs and summaries are public: never print secrets, key-bearing URLs or personal data there (rule in CLAUDE.md).
+
+### 2026-12-14 — Results map
+- List/Map switch on Discover and Saved (`prefs.resultsView`, saved on the device). Map: Leaflet 1.9 (lazy chunk, ~150 KB, not in the main bundle), CARTO tiles (light/dark follow the theme), your location as a blue dot, one pin per spot (count badge when several results share it, top pick outlined in accent), tapping a pin shows that spot's cards under the map; ideas without a place are counted under the map.
+- New: `web/js/views/map.js`, `web/js/mappoints.js` (+ `test/map.test.js`), `web/js/lib/leaflet.js`; build now uses esbuild code splitting + `.png` file loader (Leaflet CSS images).
+- Not verified: real tiles (CARTO blocked in the sandbox; pins/layout checked in Chromium, en/he, mobile/desktop). CARTO's free basemaps are for non-commercial use with attribution; switch the `TILES` URLs in map.js if that changes.
+- Docker: `leaflet` is a new dependency → `docker compose up --build --force-recreate` once.
+

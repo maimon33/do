@@ -1,4 +1,5 @@
 /* do — warm paper, ink, and a vermilion dot. Mobile first; two columns from 960px. */
+@import '../node_modules/leaflet/dist/leaflet.css'; /* resolved by esbuild in the build, served from /node_modules/leaflet/ in dev */
 :root {
   --bg: #f6f2ec;
   --bg-2: #efe8de;
@@ -92,14 +93,14 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -0.02em; margin: 0; }
 .results-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .results-head h2 { font-size: 22px; font-weight: 750; margin-inline-end: auto; }
 .results-head .count { color: var(--muted); font-size: 14px; }
-@media (max-width: 520px) { .results-head .count { order: 3; width: 100%; margin-top: -6px; } }
+@media (max-width: 520px) { .results-head .count { order: 3; width: 100%; margin-top: -6px; } .results-head .shuffle .lbl { display: none; } }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 16px; border-radius: 14px; font-weight: 700; font-size: 15px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); text-decoration: none; }
 .btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .btn.accent { background: var(--accent); color: #fff; border-color: var(--accent); }
 .btn.small { padding: 7px 12px; font-size: 14px; border-radius: 12px; }
 .btn:active { transform: scale(0.98); }
-.shuffle span { display: inline-block; transition: transform .4s; }
-.shuffle:active span { transform: rotate(-180deg); }
+.shuffle span:first-child { display: inline-block; transition: transform .4s; }
+.shuffle:active span:first-child { transform: rotate(-180deg); }
 
 .cards { display: grid; gap: 12px; }
 .card { position: relative; display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; align-items: start; padding: 12px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); text-align: inherit; width: 100%; transition: transform .15s, box-shadow .15s; animation: rise .35s both; animation-delay: calc(var(--i, 0) * 30ms); }
@@ -135,6 +136,28 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -0.02em; margin: 0; }
 .skeleton { height: 90px; border-radius: var(--r); background: linear-gradient(90deg, var(--bg-2), var(--surface), var(--bg-2)); background-size: 200% 100%; animation: shimmer 1.2s infinite; }
 @keyframes shimmer { to { background-position: -200% 0; } }
 
+/* ---------- list / map switch + results map ---------- */
+.seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 12px; background: var(--bg-2); border: 1px solid var(--line); }
+.seg button { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 9px; font-size: 14px; font-weight: 650; color: var(--muted); }
+.seg button[aria-pressed='true'] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+.link { color: var(--accent-ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.map-block { display: grid; gap: 12px; margin-top: 12px; }
+.cal > .map-block { grid-column: 1 / -1; margin-top: 0; }
+.map { height: min(58dvh, 520px); min-height: 280px; border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow); background: var(--bg-2); z-index: 0; font: 13px/1.3 var(--sans); }
+.map-loading { display: grid; place-items: center; height: 100%; color: var(--muted); font-weight: 600; }
+.map-note { margin: 0; color: var(--muted); font-size: 14px; }
+.map-here { margin: 0; color: var(--muted); font-size: 14px; font-weight: 650; grid-column: 1 / -1; }
+.map .leaflet-control-attribution { font-size: 10.5px; background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--muted); }
+.map .leaflet-control-attribution a { color: inherit; }
+.map .leaflet-bar a { background: var(--surface); color: var(--ink); border-color: var(--line); }
+.pin-wrap { background: none; border: 0; }
+.pin { position: relative; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50% 50% 50% 4px; transform: rotate(-45deg); background: var(--surface); border: 2px solid var(--ink-2); box-shadow: 0 3px 10px rgb(0 0 0 / 30%); transition: transform .15s; }
+.pin b { transform: rotate(45deg); font-size: 18px; line-height: 1; }
+.pin i { position: absolute; top: -6px; right: -6px; transform: rotate(45deg); min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--ink); color: var(--bg); font: 800 11px/18px var(--sans); text-align: center; font-style: normal; }
+.pin.top { border-color: var(--accent); background: var(--accent-soft); }
+.pin.picked { transform: rotate(-45deg) scale(1.22); border-color: var(--accent); background: var(--accent); }
+.pin.picked i { background: var(--surface); color: var(--ink); }
+
 /* ---------- sheets (native dialog) ---------- */
 dialog.sheet { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 640px; max-height: 88dvh; border-radius: 26px 26px 0 0; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-lg); overflow: hidden; }
 dialog.sheet[open] { display: flex; flex-direction: column; animation: up .28s cubic-bezier(.2,.9,.3,1.1); }
@@ -143,7 +166,9 @@ dialog.sheet::backdrop { background: rgb(20 15 10 / 45%); backdrop-filter: blur(
 .sheet-head { display: flex; align-items: center; gap: 10px; padding: 10px 16px 10px 20px; }
 .sheet-head h2 { font-size: 22px; margin-inline-end: auto; }
 .grab { width: 44px; height: 5px; border-radius: 9px; background: var(--line); margin: 8px auto 0; }
-.sheet-body { padding: 4px 20px calc(20px + var(--safe-b)); overflow-y: auto; }
+.sheet-body { padding: 4px 20px calc(20px + var(--safe-b)); overflow-y: auto; min-height: 0; overscroll-behavior: contain; }
+/* While a sheet is open the page behind it must not scroll (iOS otherwise hands swipes to the page). */
+html:has(dialog.sheet[open]) { overflow: hidden; }
 .sheet-foot { padding: 12px 20px calc(12px + var(--safe-b)); border-top: 1px solid var(--line); display: flex; gap: 10px; }
 .sheet-foot .btn { flex: 1; }
 @media (min-width: 720px) { dialog.sheet { margin: auto; border-radius: 26px; } }
@@ -164,7 +189,10 @@ dialog.sheet::backdrop { background: rgb(20 15 10 / 45%); backdrop-filter: blur(
 .field input, .field select { font: inherit; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); }
 
 /* detail */
-.detail-hero { height: 180px; display: grid; place-items: center; font-size: 84px; background: var(--g); position: relative; }
+/* The detail sheet wraps hero + body; the wrapper must be a shrinking flex column too, or .sheet-body grows to its
+   content, the dialog clips it and there is nothing to scroll (long details, showtimes). Hero stays, body scrolls. */
+.detail { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.detail-hero { flex: none; height: 180px; display: grid; place-items: center; font-size: 84px; background: var(--g); position: relative; }
 .detail-hero { overflow: hidden; }
 .detail-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
 .detail-hero .close { position: absolute; top: 12px; inset-inline-end: 12px; }

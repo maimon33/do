@@ -20,12 +20,13 @@ const PORT = Number(process.env.PORT) || 5173;
 const LIVE = /^(1|true)$/i.test(process.env.LIVE || '');
 const OUT = join(ROOT, 'out');
 const REGISTRY = join(ROOT, 'sources', 'sources.json');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.map': 'application/json', '.ico': 'image/x-icon' };
 
 try { process.loadEnvFile?.(join(ROOT, '.env')); } catch { /* no .env */ }
 
 const MOUNTS = [
   ['/shared/', join(ROOT, 'shared')],
+  ['/node_modules/leaflet/', join(ROOT, 'node_modules', 'leaflet')], // the unbundled app imports Leaflet (js + css) from here
   ['/data/', join(OUT, 'data')],
   ['/admin/data/', join(OUT, 'admin', 'data')],
   ['/admin/', join(ROOT, 'web', 'admin')],
