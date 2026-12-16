@@ -6,6 +6,7 @@ import { run } from '../fetcher/run.mjs';
 import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fixtureNow } from './now.js';
 
 const LISTS = { interests: INTERESTS, moods: MOODS, company: COMPANY, transport: TRANSPORT, when: WHEN, duration: DURATION, budget: BUDGET };
 registerLists(LISTS);
@@ -51,7 +52,7 @@ test('gematria for Hebrew dates', () => {
 
 test('Hebrew content flows from sources into items', async () => {
   const out = await mkdtemp(join(tmpdir(), 'do-'));
-  await run({ fixtures: true, out, log: () => {}, force: true });
+  await run({ fixtures: true, now: fixtureNow(), out, log: () => {}, force: true });
   const read = async (id) => JSON.parse(await readFile(join(out, `data/s/${id}.json`), 'utf8')).items;
   const museum = (await read('osm-culture')).find((i) => i.title === 'Tel Aviv Museum of Art');
   assert.equal(museum.he.title, 'מוזיאון תל אביב לאמנות');

@@ -8,6 +8,7 @@ import { createAi } from '../fetcher/ai/engine.mjs';
 import { extractJson } from '../fetcher/ai/json.mjs';
 import { normalizeItem } from '../shared/schema.js';
 import { run } from '../fetcher/run.mjs';
+import { fixtureNow } from './now.js';
 
 // A fake model: answers translate prompts by prefixing, optionally in the wrong language or dropping ids.
 function fakeAi({ mode = 'ok' } = {}) {
@@ -102,7 +103,7 @@ test('extractJson tolerates prose and fences', () => {
 
 test('fixtures run: Hebrew-only feed gets English, English feeds get Hebrew, usage recorded', async () => {
   const out = await mkdtemp(join(tmpdir(), 'do-'));
-  const { health } = await run({ fixtures: true, out, log: () => {}, force: true });
+  const { health } = await run({ fixtures: true, now: fixtureNow(), out, log: () => {}, force: true });
   const read = async (id) => JSON.parse(await readFile(join(out, `data/s/${id}.json`), 'utf8')).items;
   const he = await read('demo-hebrew-feed');
   const standup = he.find((i) => i.he?.title?.startsWith('ערב סטנדאפ'));

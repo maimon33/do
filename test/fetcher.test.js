@@ -8,12 +8,13 @@ import { validateRegistry } from '../fetcher/registry.mjs';
 import { parseIcs, icsDate } from '../fetcher/lib/ics.mjs';
 import { expandDates } from '../fetcher/http.mjs';
 import { parseFilter } from '../fetcher/adapters/overpass.mjs';
+import { fixtureNow } from './now.js';
 
 const quiet = () => {};
 
 test('fixtures run publishes every enabled source', async () => {
   const out = await mkdtemp(join(tmpdir(), 'do-'));
-  const { manifest, health } = await run({ fixtures: true, out, log: quiet, force: true });
+  const { manifest, health } = await run({ fixtures: true, now: fixtureNow(), out, log: quiet, force: true });
   assert.equal(health.run.totals.errors, 0);
   const ids = manifest.sources.map((s) => s.id);
   for (const id of ['hebcal-il', 'osm-culture', 'osm-food', 'curated-ideas', 'demo-events']) assert.ok(ids.includes(id), id);
@@ -36,9 +37,9 @@ test('a failing source keeps serving its previous items', async () => {
   const reg = join(out, 'sources.json');
   const write = (url) => writeFile(reg, JSON.stringify({ sources: [{ id: 'cal', name: 'Cal', adapter: 'ical', kind: 'event', everyHours: 0, config: { url } }] }));
   await write('https://example.com/a.ics');
-  await run({ fixtures: true, out, registryPath: reg, log: quiet });
+  await run({ fixtures: true, now: fixtureNow(), out, registryPath: reg, log: quiet });
   await write('');
-  const { manifest, health } = await run({ fixtures: true, out, registryPath: reg, log: quiet });
+  const { manifest, health } = await run({ fixtures: true, now: fixtureNow(), out, registryPath: reg, log: quiet });
   assert.equal(health.sources.cal.status, 'error');
   assert.match(health.sources.cal.error, /url is required/);
   const entry = manifest.sources.find((s) => s.id === 'cal');
