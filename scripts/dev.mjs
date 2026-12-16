@@ -69,7 +69,7 @@ createServer(async (req, res) => {
       return json(res, 200, { ok: true, totals: r.health.run.totals });
     }
     if (path === '/admin/data/adapters.json') return json(res, 200, describeAdapters());
-    if (path === '/config.js') { res.writeHead(200, { 'content-type': 'text/javascript' }); return res.end(`window.DO_CONFIG=${JSON.stringify({ dataBase: '/data', version: 'dev', dev: true })};`); }
+    if (path === '/config.js') { res.writeHead(200, { 'content-type': 'text/javascript' }); return res.end(`window.DO_CONFIG=${JSON.stringify({ dataBase: '/data', version: 'dev', dev: true, mapKey: process.env.MAP_API_KEY || '' })};`); }
     if (path === '/admin/config.js') { res.writeHead(200, { 'content-type': 'text/javascript' }); return res.end(`window.DO_ADMIN=${JSON.stringify({ backend: 'dev' })};`); }
 
     for (const [prefix, dir] of MOUNTS) {

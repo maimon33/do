@@ -2,6 +2,7 @@
 // Production build -> dist/ (synced to the S3 bucket by .github/workflows/deploy.yml).
 //   DATA_BASE_URL   default /data           where the app reads the catalog
 //   APP_VERSION     default content hash
+//   MAP_API_KEY     CARTO basemaps key → window.DO_CONFIG.mapKey (optional; without it tiles carry a watermark)
 //   ADMIN_REPO      default $GITHUB_REPOSITORY or maimon33/do   (admin commits sources here)
 //   ADMIN_BRANCH    default main
 //   --with-data     also copy out/ (fetcher output) into dist/ for a full static preview
@@ -43,7 +44,7 @@ await cp(join(WEB, 'manifest.webmanifest'), join(OUT, 'manifest.webmanifest'));
 await writeFile(join(OUT, 'robots.txt'), 'User-agent: *\nDisallow: /admin/\n');
 
 const version = env.APP_VERSION || createHash('sha256').update(appOut.join()).digest('hex').slice(0, 8);
-await writeFile(join(OUT, 'config.js'), `window.DO_CONFIG=${JSON.stringify({ dataBase: env.DATA_BASE_URL || '/data', version })};\n`);
+await writeFile(join(OUT, 'config.js'), `window.DO_CONFIG=${JSON.stringify({ dataBase: env.DATA_BASE_URL || '/data', version, mapKey: env.MAP_API_KEY || '' })};\n`);
 
 const icons = (await readdir(join(OUT, 'icons'))).map((f) => `/icons/${f}`);
 const precache = ['/', '/index.html', '/config.js', '/manifest.webmanifest', `/${js}`, `/${css}`, ...icons];

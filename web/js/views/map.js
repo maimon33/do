@@ -6,9 +6,12 @@ import { card, iconOf } from './common.js';
 import { mapPoints } from '../mappoints.js';
 import { t, loc } from '../i18n.js';
 
-const TILES = {
-  light: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-  dark: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+// CARTO basemaps need a key (?key=…, from window.DO_CONFIG.mapKey, set at build/dev time from MAP_API_KEY).
+// Without one the tiles still load but carry an "API key required" watermark.
+const TILES = { light: 'voyager', dark: 'dark_all' };
+const tileUrl = (style) => {
+  const key = window.DO_CONFIG?.mapKey;
+  return `https://basemaps.cartocdn.com/rastertiles/${style}/{z}/{x}/{y}{r}.png${key ? `?key=${encodeURIComponent(key)}` : ''}`;
 };
 const ATTRIBUTION = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · © <a href="https://carto.com/attributions">CARTO</a>';
 
@@ -82,7 +85,7 @@ export async function mountMap(root, results, { topPick = true } = {}) {
   const map = L.map(el, { zoomControl: true, attributionControl: false });
   live = map;
   L.control.attribution({ prefix: '<a href="https://leafletjs.com">Leaflet</a>' }).addAttribution(ATTRIBUTION).addTo(map);
-  L.tileLayer(TILES[isDark() ? 'dark' : 'light'], { subdomains: 'abcd', maxZoom: 19, detectRetina: false }).addTo(map);
+  L.tileLayer(tileUrl(TILES[isDark() ? 'dark' : 'light']), { maxZoom: 19 }).addTo(map);
 
   const origin = state.prefs.location;
   const hasOrigin = origin?.lat != null && origin?.lon != null;
