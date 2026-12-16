@@ -39,6 +39,8 @@ jobs:
       - name: Test & build
         env:
           APP_VERSION: ${{ github.sha }}
+          # CARTO basemaps key. Public by design (it rides on every tile URL); restrict it to do.maimons.dev in CARTO's dashboard.
+          MAP_API_KEY: ${{ vars.MAP_API_KEY || secrets.MAP_API_KEY }}
         run: |
           npm ci
           npm test
