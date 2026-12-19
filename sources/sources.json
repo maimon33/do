@@ -61,7 +61,7 @@
       "name": "OSM — museums, galleries, theatres, cinemas",
       "adapter": "overpass",
       "kind": "place",
-      "enabled": true,
+      "enabled": false,
       "weight": 65,
       "everyHours": 168,
       "config": {
