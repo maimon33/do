@@ -176,7 +176,7 @@
       "name": "TMDB — movies in Israeli cinemas",
       "adapter": "tmdb",
       "kind": "movie",
-      "enabled": true,
+      "enabled": false,
       "weight": 60,
       "everyHours": 24,
       "config": {
