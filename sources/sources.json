@@ -176,7 +176,7 @@
       "name": "TMDB — movies in Israeli cinemas",
       "adapter": "tmdb",
       "kind": "movie",
-      "enabled": true,
+      "enabled": false,
       "weight": 60,
       "everyHours": 24,
       "config": {
@@ -274,7 +274,7 @@
       "name": "AI — seasonal idea pool",
       "adapter": "ai",
       "kind": "idea",
-      "enabled": true,
+      "enabled": false,
       "weight": 50,
       "everyHours": 72,
       "config": {
